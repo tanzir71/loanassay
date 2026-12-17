@@ -13,6 +13,7 @@ The landing page and demo entry controls follow the visitor’s language. The ca
 ## Features
 
 - SME case review, manual bulk import and reconciliation, optional inbound connectors and review exports
+- [Retail queue](https://tanzir71.github.io/loanassay/demo/?sample=retail) and [applicant demo](https://tanzir71.github.io/loanassay/demo/?sample=applicant) for four products, with optional Bengal Ledger CSV review, manual evidence checks and separate offer acceptance
 - [Document intake](https://tanzir71.github.io/loanassay/demo/?sample=document-intake) with page-linked checks, independent sign-off and batch exports
 - [Policy training](https://tanzir71.github.io/loanassay/demo/?sample=policy-training) with clause-linked quizzes, named review, assignments and verifiable certificates
 - [Brand voice](https://tanzir71.github.io/loanassay/demo/?sample=brand-voice) with guide checks, revision history and approved copy downloads

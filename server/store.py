@@ -143,6 +143,9 @@ def setup_db():
         CREATE TABLE IF NOT EXISTS attempts(id TEXT PRIMARY KEY, quiz_id TEXT, staff TEXT, at INTEGER, data TEXT);
         CREATE TABLE IF NOT EXISTS certificates(id TEXT PRIMARY KEY, attempt_id TEXT, staff TEXT, quiz_id TEXT, issued INTEGER, valid_to INTEGER, code TEXT UNIQUE);
         CREATE TABLE IF NOT EXISTS drafts(id TEXT PRIMARY KEY, at INTEGER, owner TEXT, guide TEXT, status TEXT, data TEXT);
+        CREATE TABLE IF NOT EXISTS retail(ref TEXT PRIMARY KEY,at INTEGER,fingerprint TEXT,data TEXT);
+        CREATE TABLE IF NOT EXISTS retail_links(token TEXT PRIMARY KEY,ref TEXT,mode TEXT,expires INTEGER);
+        CREATE TABLE IF NOT EXISTS retail_ids(id TEXT PRIMARY KEY,ref TEXT);
         CREATE TABLE IF NOT EXISTS training_notices(id INTEGER PRIMARY KEY, staff TEXT, assignment TEXT, at INTEGER);
         CREATE TRIGGER IF NOT EXISTS audit_del BEFORE DELETE ON audit BEGIN SELECT RAISE(ABORT,'append only'); END;
         CREATE TRIGGER IF NOT EXISTS audit_update BEFORE UPDATE ON audit BEGIN SELECT RAISE(ABORT,'append only'); END;

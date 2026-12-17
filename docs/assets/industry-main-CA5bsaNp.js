@@ -1,0 +1,1 @@
+import{N as e,P as t}from"./components-DZbAa-sv.js";import{n,r}from"./IndustryPage-BNepSw9d.js";var i=t(),a=e(),o=r.find(({slug:e})=>location.pathname.includes(`/industries/`+e+`/`));i.createRoot(document.getElementById(`root`)).render(a.jsx(n,{page:o}));

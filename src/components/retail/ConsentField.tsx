@@ -4,7 +4,7 @@ export function ConsentField({ label, detail, shared = true }: { label: string; 
     <div className={`la-consent ${shared ? 'is-shared' : 'is-stays'}`}>
       <i aria-hidden="true" />
       <div><b>{label}</b>{detail && <span>{detail}</span>}</div>
-      <em>{shared ? 'Sent' : 'Stays on phone'}</em>
+      <em>{shared ? 'Will send' : 'Stays on phone'}</em>
     </div>
   );
 }

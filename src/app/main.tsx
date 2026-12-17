@@ -1,3 +1,5 @@
+import { Retail } from './Retail';
+import { Apply } from './Apply';
 import { Voice } from './Voice';
 import { Training } from './Training';
 import { Documents } from './Documents';
@@ -210,6 +212,8 @@ function App() {
     const id = setTimeout(() => notify(''), 6500);
     return () => clearTimeout(id);
   }, [message]);
+  if (/^(apply|track)\//.test(path))
+    return <Apply key={path} mode={path.split('/')[0]} token={path.split('/')[1]} />;
   if (!info || loading) return <div className="panel">{message || 'Opening LoanAssay…'}</div>;
   if (path.startsWith('submit/')) return <Applicant bank={info.bank} token={path.split('/')[1]} />;
   if (!session) return <Login info={info} success={refresh} />;
@@ -470,6 +474,7 @@ function Desk({ logout }: { logout: () => void }) {
         {loanAccess && (
           <>
             {nav('cases', 'Cases', rows.length)}
+            {nav('retail', 'Retail loans')}
             {nav('review', 'Review queue', rows.filter(review).length)}
             {allowed('see') && nav('flagged', 'Flagged', rows.filter(flagged).length)}
             {allowed('start') && nav('bulk', 'Bulk upload')}
@@ -497,17 +502,21 @@ function Desk({ logout }: { logout: () => void }) {
           </>
         )}
         {allowed('policy') && nav('modules', 'Modules')}
+        {allowed('policy') && nav('retail_rules', 'Retail rules')}
         {modules?.intake && allowed('policy') && nav('intake_kinds', 'Document kinds')}
         {modules?.voice && allowed('policy') && nav('voice_guides', 'Style guides')}
       </nav>
       <main className="work" key={route.join('/')}>
-        {page === 'training' && modules?.training ? (
+        {page === 'retail' && loanAccess ? (
+          <Retail />
+        ) : page === 'training' && modules?.training ? (
           <Training />
         ) : page === 'voice' && modules?.voice && (allowed('voice_write') || allowed('voice_approve')) ? (
           <Voice />
         ) : page === 'documents' && modules?.intake && allowed('intake') ? (
           <Documents />
         ) : (page === 'modules' ||
+            page === 'retail_rules' ||
             (page === 'voice_guides' && modules?.voice) ||
             (page === 'intake_kinds' && modules?.intake)) &&
           allowed('policy') ? (

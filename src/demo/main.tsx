@@ -1,3 +1,5 @@
+import { Retail } from '../app/Retail';
+import { Apply } from '../app/Apply';
 import { Training } from '../app/Training';
 import { Voice } from '../app/Voice';
 import { Documents } from '../app/Documents';
@@ -32,6 +34,8 @@ const samples: Record<string, string> = {
   'document-intake': 'documents/invoices',
   'policy-training': 'training/take/course',
   'brand-voice': 'voice/post',
+  retail: 'retail',
+  applicant: 'apply/sample',
 };
 const current = () => location.hash.slice(1) || samples[params.get('sample') || ''] || 'cases';
 const lists = ['cases', 'review', 'flagged'];
@@ -130,6 +134,7 @@ function Demo() {
         ? ['edit', 'start', 'recommend', 'train_author', 'voice_write']
         : ['approve', 'signoff', 'train_approve', 'voice_approve']),
     ].includes(key);
+  if (page === 'apply' || page === 'track') return <Apply key={path} mode={page} token={ref} demo />;
   const context: Workspace = {
     publicDemo: true,
     sample: true,
@@ -231,6 +236,7 @@ function Demo() {
         <nav className={'rail demo-rail ' + (menu ? 'open' : '')}>
           <h4>Work</h4>
           {nav('cases', 'Cases', rows.length)}
+          {nav('retail', 'Retail loans')}
           {nav('review', 'Review queue', rows.filter(review).length)}
           {nav('flagged', 'Flagged', rows.filter(flagged).length)}
           {isMaker && nav('bulk', 'Bulk upload')}
@@ -282,6 +288,8 @@ function Demo() {
             <Case />
           ) : page === 'audit' ? (
             <Audit />
+          ) : page === 'retail' ? (
+            <Retail />
           ) : page === 'training' ? (
             <Training />
           ) : page === 'voice' ? (

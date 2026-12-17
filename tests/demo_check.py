@@ -210,6 +210,28 @@ with sync_playwright() as playwright:
         button("Export approved copy").click()
     page.set_viewport_size({"width": 320, "height": 740})
     assert page.evaluate("document.documentElement.scrollWidth") <= 320
+    page.goto(site + "demo/?sample=retail")
+    page.get_by_text("Nusrat Jahan", exact=True).click()
+    button("Bengal Ledger file").click()
+    expect(page.locator(".la-check")).to_have_count(7)
+    button("All retail loans").click()
+    page.set_viewport_size({"width": 390, "height": 844})
+    button("Try applicant view").click()
+    for add_file in (True, False):
+        button("Continue").click()
+        for _ in range(4):
+            button("Add").first.click()
+        button("Continue").click()
+        button("Use sample CSV" if add_file else "Skip, use documents only").click()
+        page.locator(".apply-consent input").check()
+        assert page.evaluate("document.documentElement.scrollWidth") <= 390
+        button("Send with my application").click()
+        button("Preview officer-confirmed offer").click()
+        button("Accept and read the agreement").click()
+        button("I accept this agreement").click()
+        expect(page.locator(".apply")).to_contain_text("Agreement accepted")
+        if add_file:
+            page.goto(site + "demo/?sample=applicant")
     assert not errors, errors
     print(
         "Passed localized entry, case review, decisions, audit, intake, bulk import, sync, reset, signed intake exports, training, certificate, approved copy and mobile layout.",

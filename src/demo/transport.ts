@@ -1,3 +1,4 @@
+import { retailDemo, resetRetail } from './retail';
 import { trainingDemo, resetTraining } from './learning';
 import { writingDemo, resetWriting } from './writing';
 import { documentDemo, resetDocuments } from './documents';
@@ -46,6 +47,7 @@ export let store = initial();
 export const reset = () => {
   resetDocuments();
   resetTraining();
+  resetRetail();
   resetWriting();
   store = initial();
 };
@@ -260,6 +262,8 @@ function handle(path: string, body?: unknown) {
   const [root, ref, operation] = route.split('/');
   const params = new URLSearchParams(query);
   switch (root) {
+    case 'retail':
+      return retailDemo(path, body, store.role === 'Maker' ? maker : checker);
     case 'training':
       return trainingDemo(path, body, store.role === 'Maker' ? maker : checker);
     case 'voice':

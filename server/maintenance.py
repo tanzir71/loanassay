@@ -37,9 +37,11 @@ def verify_modules(db):
         "Database check failed",
         409,
     )
-    for table in ("intake", "policies", "quizzes", "attempts", "drafts"):
+    for table in ("intake", "policies", "quizzes", "attempts", "drafts", "retail"):
         for row in db.execute("SELECT data FROM " + table):
             decrypted(row[0])
+    for row in db.execute("SELECT target FROM assignments"):
+        decrypted(row[0])
     for row in db.execute("SELECT id FROM uploads WHERE ref IS NOT NULL"):
         require(
             (directory() / "files" / row[0]).is_file(),
@@ -51,7 +53,7 @@ def verify_modules(db):
 def expire(db):
     for table in ("sessions", "saml"):
         db.execute("DELETE FROM " + table + " WHERE until<=?", (now(),))
-    for table in ("grants", "hooks"):
+    for table in ("grants", "hooks", "retail_links"):
         db.execute("DELETE FROM " + table + " WHERE expires<=?", (now(),))
     stale = db.execute(
         "SELECT id FROM uploads WHERE ref IS NULL AND at<?", (now() - 86400,)
@@ -75,6 +77,7 @@ def backup(destination):
             target.execute("DELETE FROM sessions")
             target.execute("DELETE FROM saml")
             target.execute("DELETE FROM grants")
+            target.execute("DELETE FROM retail_links")
             target.execute("DELETE FROM jobs WHERE kind LIKE 'llm.%'")
             target.execute("DELETE FROM uploads WHERE ref IS NULL")
             target.commit()

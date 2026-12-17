@@ -7,7 +7,19 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from . import access, cases, files, imports, intake, llm, setup, sync, training, voice
+from . import (
+    access,
+    cases,
+    files,
+    imports,
+    intake,
+    llm,
+    retail,
+    setup,
+    sync,
+    training,
+    voice,
+)
 from .store import MODULES, get, modules, setup_db, transaction, user
 
 bundle = Path(__file__).resolve().parent.parent / "app-dist"
@@ -35,6 +47,7 @@ app.include_router(llm.api)
 app.include_router(intake.api)
 app.include_router(training.api)
 app.include_router(voice.api)
+app.include_router(retail.api)
 
 
 @app.exception_handler(RequestValidationError)
@@ -87,6 +100,29 @@ def current(req: Request):
             "shadow": True,
             "sample": get(db, "sample", False),
         }
+
+
+@app.get("/apply.webmanifest")
+def manifest():
+    return JSONResponse(
+        {
+            "name": access.config()["bank"] + " · Loan application",
+            "short_name": access.config()["bank"],
+            "start_url": "/",
+            "display": "standalone",
+            "background_color": "#f1f3f5",
+            "theme_color": "#002956",
+            "icons": [{"src": "/bank.svg", "type": "image/svg+xml", "sizes": "any"}],
+        },
+        media_type="application/manifest+json",
+    )
+
+
+@app.get("/bank.svg")
+def icon():
+    return FileResponse(
+        Path(__file__).with_name("bank.svg"), media_type="image/svg+xml"
+    )
 
 
 @app.get("/")

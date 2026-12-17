@@ -375,6 +375,10 @@ export function Landing({
                   ))}
                 </div>
                 <p className="lp-retail__note">{t.retail.note}</p>
+                <div className="lp-cta">
+                 <a className="lp-btn lp-btn--navy" href={demoUrl+'&sample=applicant'}>{language==='bn'?'আবেদন করে দেখুন':'Try the applicant demo'} →</a>
+                 <a className="lp-btn lp-btn--soft" href={demoUrl+'&sample=retail'}>{language==='bn'?'ব্যাংকের ডেমো':'See the bank queue'}</a>
+                </div>
               </div>
             </div>
           </section>

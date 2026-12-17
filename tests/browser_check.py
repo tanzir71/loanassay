@@ -217,6 +217,78 @@ def main():
         click(editor, "Record review")
         with editor.expect_download():
             click(editor, "Export approved copy")
+        sys.path.insert(0, str(ROOT))
+        from server.ledger import HEADER
+        from server.samples import sample_pdf
+
+        click(page, "Retail loans")
+        click(page, "Send apply link")
+        page.fill(".retail-drawer input[name=name]", "Sample Applicant")
+        page.fill(".retail-drawer input[name=contact]", "sample@example.test")
+        click(page, "Create private link")
+        page.get_by_text("Link ready", exact=False).wait_for()
+        link = page.locator(".retail-drawer .apply-dark p").inner_text().split()[-1]
+        click(page, "Done")
+        phone = browser.new_page(viewport={"width": 390, "height": 844})
+        phone.on("pageerror", lambda e: errors.append(str(e)))
+        transmissions = []
+        phone.on(
+            "request",
+            lambda r: (
+                transmissions.append(1) if r.url.endswith("/retail/send") else None
+            ),
+        )
+        phone.goto(link)
+        click(phone, "Continue")
+        for i in range(4):
+            with phone.expect_file_chooser() as select:
+                click(phone, "Add")
+            select.value.set_files(
+                dict(
+                    name=f"sample{i}.pdf",
+                    mimeType="application/pdf",
+                    buffer=sample_pdf(["SAMPLE " + str(i)]),
+                )
+            )
+        click(phone, "Continue")
+        with phone.expect_file_chooser() as select:
+            click(phone, "Upload the CSV file")
+        body = (
+            ",".join(HEADER) + "\n2025-01-01,12:00,62400,BDT,BD,Income,Bank,Salary,,,,"
+        )
+        select.value.set_files(
+            dict(name="sample.csv", mimeType="text/csv", buffer=body.encode())
+        )
+        phone.locator(".apply-consent input").check()
+        assert not transmissions
+        assert phone.evaluate("document.documentElement.scrollWidth") <= 390
+        click(phone, "Send with my application")
+        phone.get_by_text("Application received", exact=True).wait_for()
+        assert len(transmissions) == 1
+        page.reload()
+        page.get_by_text("Sample Applicant", exact=True).click()
+        click(page, "Bengal Ledger file")
+        page.get_by_text("Not seen on another application", exact=True).wait_for()
+        click(page, "Review evidence")
+        for key, value in (("salary", "62400"), ("emi", "8500"), ("score", "78")):
+            page.fill(f"input[name={key}]", value)
+        page.select_option("select[name=cib]", "Clear")
+        page.check("input[name=matched]")
+        page.check("input[name=documents]")
+        page.fill("textarea[name=reason]", "Synthetic documents checked")
+        click(page, "Save evidence")
+        page.get_by_text("Within product limits", exact=False).wait_for()
+        checker.goto(page.url)
+        checker.select_option("select[name=action]", "offer")
+        checker.fill("textarea[name=reason]", "Sample evidence confirmed")
+        click(checker, "Record retail decision")
+        checker.get_by_text("Offered", exact=True).wait_for()
+        click(phone, "Refresh status")
+        click(phone, "Accept and read the agreement")
+        click(phone, "I accept this agreement")
+        phone.get_by_text("Agreement accepted", exact=True).wait_for()
+        phone.goto(link)
+        phone.get_by_text("Application link unavailable", exact=True).wait_for()
         click(admin, "Connectors")
         admin.get_by_role("button", name="Sample", exact=False).first.click()
         click(admin, "Continue")

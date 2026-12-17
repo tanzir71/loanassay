@@ -25,7 +25,13 @@ export function ModulesScreen() {
   const pending = data.pending.find((p) => p.key === key);
   const file = key + '.json';
   const name =
-    key === 'voice_guides' ? 'Style guides' : key === 'intake_kinds' ? 'Document kinds' : 'Modules';
+    key === 'retail_rules'
+      ? 'Retail rules'
+      : key === 'voice_guides'
+        ? 'Style guides'
+        : key === 'intake_kinds'
+          ? 'Document kinds'
+          : 'Modules';
   const review = async (accept: boolean) => {
     await api('team/review/' + pending!.id + '?accept=' + accept, {});
     notify(accept ? 'Published' : 'Declined');
