@@ -14,6 +14,8 @@ The landing page and demo entry controls follow the visitor’s language. The ca
 
 - SME case review, manual bulk import and reconciliation, optional inbound connectors and review exports
 - [Document intake](https://tanzir71.github.io/loanassay/demo/?sample=document-intake) with page-linked checks, independent sign-off and batch exports
+- [Policy training](https://tanzir71.github.io/loanassay/demo/?sample=policy-training) with clause-linked quizzes, named review, assignments and verifiable certificates
+- [Brand voice](https://tanzir71.github.io/loanassay/demo/?sample=brand-voice) with guide checks, revision history and approved copy downloads
 - Rosid intake pack import for signed-in staff, including manifest and page checks
 
 ## Private workspace

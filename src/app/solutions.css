@@ -79,3 +79,56 @@
     max-height: 56vh;
   }
 }
+
+.solution-pair fieldset {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 14px;
+}
+.solution-pair textarea,
+.solution-pair select,
+.solution-pair input {
+  max-width: 100%;
+}
+.solution-pair .la-option {
+  text-align: left;
+  width: 100%;
+}
+.solution-pair .la-extract strong {
+  overflow-wrap: anywhere;
+}
+.solution-pair code {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.certificate {
+  max-width: 760px;
+  margin: auto;
+  text-align: center;
+  align-items: center;
+  padding: 48px 24px;
+  overflow-wrap: anywhere;
+}
+.certificate h1 {
+  font-size: clamp(22px, 3vw, 36px);
+  line-height: 1.2;
+}
+.certificate h2 {
+  font-size: 24px;
+}
+@media print {
+  body:has(.certificate) :is(nav, .topbar, .toolbar, .no-print, aside, button, .toast) {
+    display: none !important;
+  }
+  body:has(.certificate) .work {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    position: static;
+  }
+  .certificate {
+    padding: 3cm 1cm;
+    border: 2px solid var(--teal);
+  }
+}

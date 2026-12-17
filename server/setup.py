@@ -332,14 +332,21 @@ def probe(req: Request):
         return result
 
 
-from . import intake
+from . import intake, voice
 
 
 def module_values(db):
     values = {"modules": modules(db)}
     if modules(db)["intake"]:
         values["intake_kinds"] = get(db, "intake_kinds", intake.KINDS)
+    if modules(db)["voice"]:
+        values["voice_guides"] = voice.guides(db)
     return values
+
+
+@api.post("/voice_guides")
+def set_guides(req: Request, data: dict):
+    return propose_settings(req, "voice_guides", data)
 
 
 @api.post("/intake_kinds")
@@ -348,6 +355,8 @@ def set_kinds(req: Request, data: dict):
 
 
 def validate_settings(key, values):
+    if key == "voice_guides":
+        return voice.validate(values)
     if key == "intake_kinds":
         return intake.validate(values)
     if key == "modules":

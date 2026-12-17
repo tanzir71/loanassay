@@ -1,3 +1,5 @@
+import { Training } from '../app/Training';
+import { Voice } from '../app/Voice';
 import { Documents } from '../app/Documents';
 import { useEffect, useReducer, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -26,7 +28,11 @@ for (const key of ['market', 'lang']) {
 }
 const language = back.searchParams.get('lang') || 'en';
 const [, fictional, resetLabel, backLabel, notice, openLabel] = demoLabels(language);
-const samples: Record<string, string> = { 'document-intake': 'documents/invoices' };
+const samples: Record<string, string> = {
+  'document-intake': 'documents/invoices',
+  'policy-training': 'training/take/course',
+  'brand-voice': 'voice/post',
+};
 const current = () => location.hash.slice(1) || samples[params.get('sample') || ''] || 'cases';
 const lists = ['cases', 'review', 'flagged'];
 function Demo() {
@@ -120,7 +126,9 @@ function Demo() {
       'see',
       'audit',
       'export',
-      ...(isMaker ? ['edit', 'start', 'recommend'] : ['approve', 'signoff']),
+      ...(isMaker
+        ? ['edit', 'start', 'recommend', 'train_author', 'voice_write']
+        : ['approve', 'signoff', 'train_approve', 'voice_approve']),
     ].includes(key);
   const context: Workspace = {
     publicDemo: true,
@@ -226,8 +234,10 @@ function Demo() {
           {nav('review', 'Review queue', rows.filter(review).length)}
           {nav('flagged', 'Flagged', rows.filter(flagged).length)}
           {isMaker && nav('bulk', 'Bulk upload')}
-          <h4>Monitor</h4>
           {nav('documents', 'Document intake')}
+          {nav('training', 'My training')}
+          {nav('voice', 'Brand voice')}
+          <h4>Monitor</h4>
           {nav('sync', 'Sync', data.pending)}
           {nav('audit', 'Audit log')}
           <h4>Try a case</h4>
@@ -272,6 +282,10 @@ function Demo() {
             <Case />
           ) : page === 'audit' ? (
             <Audit />
+          ) : page === 'training' ? (
+            <Training />
+          ) : page === 'voice' ? (
+            <Voice />
           ) : page === 'documents' ? (
             <Documents />
           ) : page === 'sync' ? (

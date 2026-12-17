@@ -7,7 +7,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from . import access, cases, files, imports, intake, llm, setup, sync
+from . import access, cases, files, imports, intake, llm, setup, sync, training, voice
 from .store import MODULES, get, modules, setup_db, transaction, user
 
 bundle = Path(__file__).resolve().parent.parent / "app-dist"
@@ -33,6 +33,8 @@ app.include_router(setup.api)
 app.include_router(sync.api)
 app.include_router(llm.api)
 app.include_router(intake.api)
+app.include_router(training.api)
+app.include_router(voice.api)
 
 
 @app.exception_handler(RequestValidationError)

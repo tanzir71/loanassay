@@ -1,3 +1,5 @@
+import { trainingDemo, resetTraining } from './learning';
+import { writingDemo, resetWriting } from './writing';
 import { documentDemo, resetDocuments } from './documents';
 // Only included in the Pages build. There is deliberately no server fallback.
 import { type Document, type Queue, type Upload, open } from '../app/model';
@@ -43,6 +45,8 @@ function initial() {
 export let store = initial();
 export const reset = () => {
   resetDocuments();
+  resetTraining();
+  resetWriting();
   store = initial();
 };
 export const clear = () => {
@@ -256,6 +260,10 @@ function handle(path: string, body?: unknown) {
   const [root, ref, operation] = route.split('/');
   const params = new URLSearchParams(query);
   switch (root) {
+    case 'training':
+      return trainingDemo(path, body, store.role === 'Maker' ? maker : checker);
+    case 'voice':
+      return writingDemo(path, body, store.role === 'Maker' ? maker : checker);
     case 'intake':
       return documentDemo(ref, operation, body, store.role === 'Maker' ? maker : checker);
     case 'sync':

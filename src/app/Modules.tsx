@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { api, useLoad, useBank, Form, Header, Button, Tag, download, go, type Modules } from './ui';
 
-export const modelOff = 'Connect a model your bank runs to generate drafts';
+import { modelOff } from './generate';
 const cards: [keyof Modules, string, string][] = [
   ['intake', 'Document intake', 'Read files, correct extracted fields and export signed batches.'],
   ['training', 'Policy training', 'Create clause-based quizzes, assign training and verify certificates.'],

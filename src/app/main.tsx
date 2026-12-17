@@ -1,3 +1,5 @@
+import { Voice } from './Voice';
+import { Training } from './Training';
 import { Documents } from './Documents';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -213,7 +215,19 @@ function App() {
   if (!session) return <Login info={info} success={refresh} />;
   const { me } = session,
     allowed = (k: string) => ['full', 'scoped'].includes(me.permissions[k]);
-  const route = (path || (allowed('manage') ? 'overview' : 'cases')).split('/');
+  const initial =
+    session.modules?.voice && (allowed('voice_write') || allowed('voice_approve'))
+      ? 'voice'
+      : session.modules?.training && (allowed('train_author') || allowed('train_approve'))
+        ? 'training/manage'
+        : allowed('manage')
+          ? 'overview'
+          : allowed('see') || allowed('start')
+            ? 'cases'
+            : session.modules?.training
+              ? 'training'
+              : 'overview';
+  const route = (path || initial).split('/');
   return (
     <Context.Provider value={{ ...session, info, route, refresh, notify, allowed }}>
       <Desk logout={() => sign(undefined)} />
@@ -463,6 +477,10 @@ function Desk({ logout }: { logout: () => void }) {
           </>
         )}
         {modules?.intake && allowed('intake') && nav('documents', 'Document intake')}
+        {modules?.training && nav('training', 'My training')}
+        {modules?.voice &&
+          (allowed('voice_write') || allowed('voice_approve')) &&
+          nav('voice', 'Brand voice')}
         {(allowed('connect') || allowed('audit')) && <h4>Monitor</h4>}
         {(allowed('connect') || allowed('audit')) && nav('sync', 'Sync', data.pending)}
         {allowed('audit') && nav('audit', 'Audit log')}
@@ -480,11 +498,19 @@ function Desk({ logout }: { logout: () => void }) {
         )}
         {allowed('policy') && nav('modules', 'Modules')}
         {modules?.intake && allowed('policy') && nav('intake_kinds', 'Document kinds')}
+        {modules?.voice && allowed('policy') && nav('voice_guides', 'Style guides')}
       </nav>
       <main className="work" key={route.join('/')}>
-        {page === 'documents' && modules?.intake && allowed('intake') ? (
+        {page === 'training' && modules?.training ? (
+          <Training />
+        ) : page === 'voice' && modules?.voice && (allowed('voice_write') || allowed('voice_approve')) ? (
+          <Voice />
+        ) : page === 'documents' && modules?.intake && allowed('intake') ? (
           <Documents />
-        ) : (page === 'modules' || (page === 'intake_kinds' && modules?.intake)) && allowed('policy') ? (
+        ) : (page === 'modules' ||
+            (page === 'voice_guides' && modules?.voice) ||
+            (page === 'intake_kinds' && modules?.intake)) &&
+          allowed('policy') ? (
           <ModulesScreen />
         ) : page === 'manual' && allowed('start') && allowed('export') ? (
           <Manual />

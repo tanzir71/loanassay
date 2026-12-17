@@ -47,6 +47,22 @@ From a Rosid bank bundle, share the intake pack ZIP over an approved channel. Ke
 
 LoanAssay checks the v1 manifest and every JPEG before local reading, ignores the convenience PDF and keeps the encrypted page originals. Keep each pack within 100 pages and 200 MB. The Documents tab shows checklist progress and missing items. Identity-authorized staff can see hints labelled **From Rosid**. Hints do not populate reviewed inputs. The audit records the pack hash, capture time, app version, device model and checklist version. Hashes detect unexpected changes. They cannot prove who made the pack or verify the issuer.
 
+## Policy training
+
+Two administrators enable **Policy training** in Modules. Under **My training → Manage quizzes**, a Training author (TRAIN-01 in training) uploads a text PDF or DOCX. Document text, original files, clause snapshots, questions and answers remain on the installation. DOCX page numbers follow embedded page breaks. Use the source page view and clause editor to check splits. Each question has four options, one answer and one clause. Model drafts must quote the clause. **Try the sample** starts a fictional course without a model.
+
+Send the draft to Compliance (COMP-01). A different reviewer can approve it, accept Bangla alongside English, or send it back with a note. Changes to approved questions create a new version. Assign approved versions to an individual, role or unit, set the due date and pass mark, and monitor completion. A role or unit assignment follows current directory membership. Reminders appear inside the app. **Completion** downloads completion or attempt CSVs.
+
+Staff select an assigned course and submit their answers to see clause feedback. Passing issues a printable certificate valid for 365 days. Signed-in staff can enter its code under **My courses** or verify it with `GET /api/training/certificates/{code}`. Retire a course to close its assignments. Previous certificates keep their original issue and expiry dates.
+
+## Brand voice
+
+Enable **Brand voice** in Modules and use **Style guides** to download, edit and submit a JSON guide for independent admin approval. Define banned terms and replacements, the spelling of product names, extra claim expressions, a reading target and character limits. The starter guide is fictional.
+
+A Writer (WRITE-01) enters a brief and writes copy, or requests an optional draft. Save to check it. Cite source lines with [1], [2] and so on in the same sentence. Checks verify marker presence and range. Editors must verify the claims themselves. English reading ease is a syllable-based estimate. Bangla is marked as unchecked. Each saved version includes the brief, guide snapshot, draft and findings in an encrypted payload.
+
+An Editor (EDIT-01) returns the draft or approves a specific version. Approval of outstanding findings requires an explanation. An approved version is locked and hash-checked on download. Choose Markdown, plain text or HTML. The app never posts or sends the copy.
+
 ## Walk through the screens
 
 1. In **Overview**, review the six setup steps. A handoff copies a link that requires the appropriate permissions. No email is sent.

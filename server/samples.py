@@ -324,3 +324,47 @@ def sample_pdf(lines):
         pdf
         + f"xref\n0 6\n0000000000 65535 f \n{entries}trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n{len(pdf)}\n%%EOF\n"
     ).encode()
+
+
+TRAINING = [
+    "SAMPLE POLICY - Staff practice only",
+    "1.1 Record a reason for every correction.",
+    "1.2 A different checker must sign the reviewed file.",
+    "2.1 Keep originals on the bank server.",
+]
+QUESTION = dict(
+    clause="1.2",
+    question="Who signs after a maker changes a value?",
+    options=["The same maker", "A different checker", "The applicant", "Any visitor"],
+    correct=1,
+    quote="A different checker",
+    bn=dict(
+        question="মেকার তথ্য পরিবর্তন করলে কে স্বাক্ষর করবেন?",
+        options=["একই মেকার", "অন্য একজন চেকার", "আবেদনকারী", "যেকোনো দর্শনার্থী"],
+    ),
+)
+
+GUIDE = dict(
+    id="sample",
+    name="Sample · Demo Bank",
+    tone="Use plain words. Name the service and explain the next step.",
+    banned={
+        "hassle-free": "simple",
+        "revolutionary": "",
+        "instant approval": "a decision after review",
+    },
+    required=["Demo Bank"],
+    claims=[r"\brisk[- ]free\b"],
+    reading=55,
+    limits=dict(post=280, email=1500, page=4500, release=3000),
+)
+COPY = dict(
+    guide="sample",
+    brief=dict(
+        format="post",
+        audience="Small business owners",
+        points="Invite owners to review the list of documents.",
+        sources="Sample product sheet, section 1",
+    ),
+    text="demo bank offers the fastest hassle-free loans. Get guaranteed approval in 2 days.",
+)
