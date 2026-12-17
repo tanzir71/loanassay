@@ -14,6 +14,7 @@ import { DeskContext, review, flagged, type Queue as Rows, type Upload } from '.
 import upload from './assets/upload.svg';
 import './desk.css';
 import { Case, Audit } from './Case';
+import { Setup } from './Setup';
 import { Bulk } from './Bulk';
 import { Team } from './Team';
 
@@ -442,13 +443,18 @@ function Desk({ logout }: { logout: () => void }) {
         {allowed('manage') && (
           <>
             <h4>Setup</h4>
+            {nav('products', 'Products & checklists')}
+            {nav('rules', 'Scorecards & rules')}
+            {nav('verify', 'Verification & models')}
             {nav('team', 'Team & roles')}
             {nav('roles', 'Roles and permissions')}
           </>
         )}
       </nav>
       <main className="work" key={route.join('/')}>
-        {page === 'bulk' && allowed('start') ? (
+        {['verify', 'products', 'rules'].includes(page) && allowed('policy') ? (
+          <Setup />
+        ) : page === 'bulk' && allowed('start') ? (
           <Bulk />
         ) : page === 'case' && loanAccess ? (
           <Case />

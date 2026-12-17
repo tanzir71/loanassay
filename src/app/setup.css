@@ -1,0 +1,33 @@
+.policy td,
+.policy th {
+  padding: 5px;
+}
+.panel .policy td :is(input:not([type='checkbox']), select) {
+  min-width: 72px;
+  padding: 6px 4px;
+  background: transparent;
+  font-size: 11.5px;
+}
+.panel .policy td:first-child :is(input:not([type='checkbox']), select) {
+  min-width: 134px;
+}
+.panel .policy td :is(input:not([type='checkbox']), select):is(:hover, :focus) {
+  background: var(--soft);
+}
+.panel .policy td input[type='number'] {
+  min-width: 54px;
+}
+.panel .weight {
+  gap: 2px;
+  font-size: 11px;
+}
+.panel .weight input[type='number'] {
+  width: 50px;
+  padding: 5px;
+}
+.policy input[type='checkbox'] {
+  accent-color: var(--green);
+}
+.policy {
+  min-width: 620px;
+}

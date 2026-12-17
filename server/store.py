@@ -176,3 +176,9 @@ def can(me, action, case=None):
     if level == "scoped" and action not in ("approve", "identity"):
         return case["maker"] == me["id"]
     return True
+
+
+def complete(db, step):
+    steps = get(db, "steps", ["workspace"])
+    if step not in steps:
+        put(db, "steps", steps + [step])

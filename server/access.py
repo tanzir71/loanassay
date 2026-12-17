@@ -19,6 +19,7 @@ from .store import (
     RULES,
     audit,
     cipher,
+    complete,
     defaults,
     digest,
     get,
@@ -471,6 +472,8 @@ def review(req: Request, change_id: int, accept: bool):
                 )
             if data.kind != "role":
                 db.execute("DELETE FROM sessions WHERE staff=?", (target,))
+        if accept:
+            complete(db, "team")
         result = "Approved" if accept else "Declined"
         db.execute(
             "UPDATE changes SET state=?,reviewer=? WHERE id=?",

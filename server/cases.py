@@ -159,6 +159,23 @@ def attach(db, c, staff, files, owner=None):
         if kind:
             require(kind in TYPES, "Unknown file type", 422)
             meta["kind"] = kind
+        verify = get(db, "verify", {})
+        if meta["kind"] == "Bank statement":
+            if verify.get("sources", {}).get("Statement QR") == "Off":
+                meta["signals"] = [s for s in meta["signals"] if s[0] != "qr.present"]
+            for template in verify.get("templates", []):
+                text = meta["text"].casefold()
+                if template["samples"] >= 5 and template["issuer"].casefold() in text:
+                    if template["marker"].casefold() not in text:
+                        meta["signals"].append(
+                            [
+                                "template.marker",
+                                "High",
+                                "Expected issuer text missing · " + template["issuer"],
+                            ]
+                        )
+                        if meta["score"] is not None:
+                            meta["score"] = max(0, meta["score"] - 25)
         meta["version"] = 1
         for old in c["documents"]:
             if old["file"] == meta["file"] and not old.get("superseded"):
@@ -213,7 +230,11 @@ def create_case(db, me, app, origin="Manual", ref=None):
         revision=0,
         origin=origin,
         policy=policy,
-        rules=get(db, "rules", DEFAULT_RULES),
+        rules=get(
+            db,
+            "corporate" if app.product.startswith("Corporate") else "rules",
+            DEFAULT_RULES,
+        ),
         financial=Financial(turnover=app.turnover).model_dump(),
         flows=[],
         parties=[],
