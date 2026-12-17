@@ -2,7 +2,21 @@
 
 LoanAssay explores document verification for SME lending teams in Bangladesh. The [English](https://tanzir71.github.io/loanassay/) and [Bangla](https://tanzir71.github.io/loanassay/?lang=bn) landing pages show how a credit officer could review a file and trace a risk grade to its evidence.
 
-This is a **design preview** with fictional cases. The setup prompt illustrates a planned installation. The repository contains no banking backend, Docker deployment or live LOS connection. Use sample data only.
+The public site shows fictional cases. The self-hosted credit workspace runs separately with a private database. Use synthetic data for evaluation.
+
+## Private workspace
+
+Use Python 3.13 in an isolated virtual environment and Node 22.12 or later.
+
+```sh
+npm ci
+npm run build:app
+python -m pip install -r requirements.txt
+python -m server.init --sample
+python -m uvicorn server.main:app --port 8090 --no-access-log
+```
+
+Open [the workspace](http://127.0.0.1:8090/). The initializer prints single-use credentials. Enroll a separate authenticator and set a new password for each staff member. Two admins are required for access changes. Keep the data directory and its key private. The application bundle is excluded from Pages.
 
 ## Local development
 

@@ -5,3 +5,15 @@ storybook-static
 *.log
 .DS_Store
 Thumbs.db
+!.env.example
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.qa/
+var/
+*.sqlite*
+*.db
+*.pem
+*.key
+app-dist/

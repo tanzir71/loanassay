@@ -1,0 +1,1 @@
+"""LoanAssay single-bank workspace."""
