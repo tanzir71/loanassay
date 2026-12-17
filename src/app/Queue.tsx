@@ -7,6 +7,7 @@ import {
   Tag,
   api,
   csv,
+  download,
   money,
   when,
   go,
@@ -486,7 +487,7 @@ export function Queue() {
     view = groups[key] || rows;
   const scores = allowed('see'),
     layout = forScope(own);
-  const exportRows = async () => {
+  const exportRows = async (reports = false) => {
     if (!publicDemo) {
       const refs = view
         .filter(
@@ -496,6 +497,11 @@ export function Queue() {
         )
         .map((r) => r.ref);
       if (!refs.length) return notify('Select exportable cases in this view.');
+      if (reports) {
+        const result = await api('manual/reports', { refs });
+        download('loanassay-reviews.json', JSON.stringify(result, null, 2), 'application/json');
+        return;
+      }
       const rows = await api<Record<string, string | number | null>[]>('manual/export', { refs });
       csv('loanassay-sync.csv', [
         Object.keys(rows[0]),
@@ -553,8 +559,13 @@ export function Queue() {
             Customize metrics
           </Button>
         )}
+        {!publicDemo && allowed('export') && (
+          <Button variant="ghost" onClick={() => exportRows(true)}>
+            Review JSON
+          </Button>
+        )}
         {allowed('export') && (
-          <Button variant="ghost" onClick={exportRows}>
+          <Button variant="ghost" onClick={() => exportRows()}>
             Export {selected.length || ''}
           </Button>
         )}

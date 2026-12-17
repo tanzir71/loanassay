@@ -641,30 +641,34 @@ def layout(req: Request, scope: str, items: list[Metric] | None = None):
 def report(req: Request, ref: str):
     with transaction() as db:
         me = user(db, req, "export")
-        c = find(db, ref, me, "export")
-        require(can(me, "see", c))
-        values = assess(c)
-        fields = {
-            "requests": c["requests"],
-            "authenticity": values["auth"],
-            "cib": values["cib"],
-            "flags": [f["code"] for f in values["flags"]],
-            "decision": c["stage"] if c["stage"] in closed else None,
-            "status": c["stage"],
-        }
-        mapping = get(db, "connector", {}).get("output", {})
-        audit(db, me["id"], "Exported shadow review", ref)
-        return {
-            "mode": "Shadow · review only",
-            "case": summary(c, me),
-            "policy": c["policy"]["name"],
-            "rulesVersion": c["rules"]["version"],
-            "documents": [
-                {k: d[k] for k in ["kind", "sha", "version", "verified"]}
-                for d in c["documents"]
-            ],
-            "missing": values["missing"],
-            "flags": values["flags"],
-            "history": c["history"],
-            "mappedValues": {mapping.get(k) or k: v for k, v in fields.items()},
-        }
+        return review_export(db, me, ref)
+
+
+def review_export(db, me, ref):
+    c = find(db, ref, me, "export")
+    require(can(me, "see", c))
+    values = assess(c)
+    fields = {
+        "requests": c["requests"],
+        "authenticity": values["auth"],
+        "cib": values["cib"],
+        "flags": [f["code"] for f in values["flags"]],
+        "decision": c["stage"] if c["stage"] in closed else None,
+        "status": c["stage"],
+    }
+    mapping = get(db, "connector", {}).get("output", {})
+    audit(db, me["id"], "Exported shadow review", ref)
+    return {
+        "mode": "Shadow · review only",
+        "case": summary(c, me),
+        "policy": c["policy"]["name"],
+        "rulesVersion": c["rules"]["version"],
+        "documents": [
+            {k: d[k] for k in ["kind", "sha", "version", "verified"]}
+            for d in c["documents"]
+        ],
+        "missing": values["missing"],
+        "flags": values["flags"],
+        "history": c["history"],
+        "mappedValues": {mapping.get(k) or k: v for k, v in fields.items()},
+    }

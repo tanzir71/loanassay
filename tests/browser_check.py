@@ -1,5 +1,6 @@
 """Run after npm run build:app. Creates a disposable server and uses Chromium."""
 
+import json
 import os
 import socket
 import subprocess
@@ -135,6 +136,13 @@ def main():
         page.locator(".queue tbody tr").filter(has_text="Sample Foods").locator(
             "input"
         ).first.check()
+        with page.expect_download() as reviews:
+            click(page, "Review JSON")
+        bundle = json.loads(reviews.value.path().read_bytes())
+        assert (
+            len(bundle["reviews"]) == 1
+            and bundle["reviews"][0]["case"]["name"] == "Sample Foods"
+        )
         with page.expect_download() as dl:
             click(page, "Export 1")
         records = list(

@@ -3,7 +3,16 @@
 from fastapi import APIRouter, HTTPException, Request, UploadFile
 from pydantic import Field, ValidationError
 
-from .cases import Application, Input, closed, create_case, find, save, summary
+from .cases import (
+    Application,
+    Input,
+    closed,
+    create_case,
+    find,
+    review_export,
+    save,
+    summary,
+)
 from .files import MB, ingest
 from .policy import PRODUCTS, products
 from .store import audit, can, digest, get, now, put, require, transaction, user
@@ -161,6 +170,14 @@ def store_mapping(req: Request, data: Mapping):
 # Importing feedback never accepts a score, decision, identity or role from a spreadsheet.
 class Selection(Input):
     refs: list[str] = Field(min_length=1, max_length=5000)
+
+
+@api.post("/manual/reports")
+def reports(req: Request, data: Selection):
+    with transaction() as db:
+        me = user(db, req, "export")
+        reviews = [review_export(db, me, ref) for ref in dict.fromkeys(data.refs)]
+        return dict(exported=now(), reviews=reviews)
 
 
 @api.post("/manual/export")

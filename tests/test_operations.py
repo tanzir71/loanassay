@@ -1,11 +1,14 @@
+import hashlib
 import sqlite3
 import zipfile
 
 import pytest
+from fastapi import HTTPException
 from test_access import signin
 
+from server.files import persist
 from server.maintenance import backup, expire, verify_log
-from server.store import now, transaction
+from server.store import cipher, now, transaction
 
 
 def test_directory_sync(bank, tmp_path):
@@ -116,3 +119,28 @@ def test_approval_limit_and_independence(bank):
     assert c.post(root + "/decision", json=payload).is_success
     assert c.post("/api/report/" + ref).json()["mappedValues"]["decision"] == "Approved"
     assert c.get("/api/sync").json()["items"][0]["state"] == "Held"
+
+
+def test_verify_backup_documents(bank, tmp_path):
+    content = b"manual review"
+    meta = {"id": "file1", "sha": hashlib.sha256(content).hexdigest()}
+    with transaction() as db:
+        list(persist(db, [(content, meta)], "EMP-20417"))
+        db.execute("UPDATE uploads SET ref='sample' WHERE id='file1'")
+    backup(tmp_path / "working.zip")
+    with zipfile.ZipFile(tmp_path / "working.zip") as archive:
+        assert cipher().decrypt(archive.read("files/file1")) == content
+    attachment = tmp_path / "files" / "file1"
+    invalid = tmp_path / "invalid.zip"
+    for data, reason in [
+        (cipher().encrypt(b"wrong"), "checksum"),
+        (b"truncated", "Unreadable"),
+        (None, "Missing"),
+    ]:
+        if data:
+            attachment.write_bytes(data)
+        else:
+            attachment.unlink()
+        with pytest.raises(HTTPException, match=reason):
+            backup(invalid)
+        assert not invalid.exists()

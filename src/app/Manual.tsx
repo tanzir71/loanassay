@@ -28,7 +28,7 @@ export function Manual() {
             ],
             [
               '2 · Download the queue',
-              'Select cases and choose Export. Match the application_id and reference to your register. For supporting evidence open Decision and export the review JSON.',
+              'Select cases and choose Export. Match the application_id and reference to your register. Choose Review JSON for all selected reviews, flags and mapped outcomes.',
             ],
             [
               '3 · Reconcile changes',

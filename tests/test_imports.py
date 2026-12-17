@@ -53,6 +53,9 @@ def test_manual_round_trip(bank):
     assert not c.post("/api/batch", json=data).json()["refs"]
     payload = c.post("/api/manual/export", json={"refs": refs}).json()
     assert payload[0]["application_id"] == "ID-0"
+    bundle = c.post("/api/manual/reports", json={"refs": refs}).json()
+    assert len(bundle["reviews"]) == 3
+    assert all("mappedValues" in row and "history" in row for row in bundle["reviews"])
     payload[0].update(amount=555000, reason="Updated request")
 
     def post(commit):

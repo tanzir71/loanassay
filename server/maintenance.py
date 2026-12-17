@@ -1,13 +1,17 @@
 """Offline operator tasks. Attached documents are retained until the bank archives the installation."""
 
 import argparse
+import hashlib
 import sqlite3
 import tempfile
 import zipfile
 from pathlib import Path
 
+from cryptography.fernet import InvalidToken
+
 from .store import (
     audit,
+    cipher,
     decrypted,
     digest,
     directory,
@@ -37,15 +41,33 @@ def verify_modules(db):
         "Database check failed",
         409,
     )
-    for table in ("intake", "policies", "quizzes", "attempts", "drafts", "retail"):
+    for table in (
+        "cases",
+        "intake",
+        "policies",
+        "quizzes",
+        "attempts",
+        "drafts",
+        "retail",
+    ):
         for row in db.execute("SELECT data FROM " + table):
             decrypted(row[0])
     for row in db.execute("SELECT target FROM assignments"):
         decrypted(row[0])
-    for row in db.execute("SELECT id FROM uploads WHERE ref IS NOT NULL"):
+    for key, sha, meta in db.execute(
+        "SELECT id,sha,meta FROM uploads WHERE ref IS NOT NULL"
+    ):
+        path = directory() / "files" / key
+        require(path.is_file(), "Missing attachment " + key, 409)
+        try:
+            details = decrypted(meta)
+            content = cipher().decrypt(path.read_bytes())
+        except InvalidToken:
+            require(False, "Unreadable attachment " + key, 409)
         require(
-            (directory() / "files" / row[0]).is_file(),
-            "Missing attachment " + row[0],
+            details["id"] == key
+            and details["sha"] == sha == hashlib.sha256(content).hexdigest(),
+            "Attachment checksum mismatch " + key,
             409,
         )
 
@@ -81,6 +103,9 @@ def backup(destination):
             target.execute("DELETE FROM jobs WHERE kind LIKE 'llm.%'")
             target.execute("DELETE FROM uploads WHERE ref IS NULL")
             target.commit()
+            target.execute("VACUUM")
+            target.row_factory = sqlite3.Row
+            verify_log(target)
             verify_modules(target)
             with zipfile.ZipFile(
                 destination, "x", compression=zipfile.ZIP_DEFLATED
