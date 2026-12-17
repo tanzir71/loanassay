@@ -2,4 +2,4 @@
 *.png binary
 *.woff binary
 *.woff2 binary
-docs/** linguist-generated=true
+docs/** -text -whitespace linguist-generated=true

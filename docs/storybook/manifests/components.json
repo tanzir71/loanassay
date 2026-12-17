@@ -1,0 +1,198 @@
+{
+  "v": 0,
+  "components": {
+    "foundations-brand-colour-and-type": {
+      "id": "foundations-brand-colour-and-type",
+      "path": "./src/stories/Foundations.stories.tsx",
+      "name": "Foundations",
+      "jsDocTags": {},
+      "error": {
+        "name": "No component import found",
+        "message": "No component file found for the \"Foundations\" component.\nsrc/stories/Foundations.stories.tsx: (38:0)\n> 38 | const meta: Meta<typeof Foundations> = { title: 'Foundations/Brand, colour and type', component: Foundations };\n     | ^\n\n./src/stories/Foundations.stories.tsx:\nimport type { Meta, StoryObj } from '@storybook/react-vite';\nimport { Logo } from '../components';\n\nconst swatches = [\n  ['navy', '#01295f'], ['ink', '#0e1a27'], ['teal', '#0b7a87'], ['teal tint', '#e8f6f7'],\n  ['text', '#3e4b5b'], ['muted', '#5f6b7a'], ['canvas', '#f2f4f6'], ['hairline', '#dfe3e8'],\n  ['red', '#b42318'], ['orange', '#d9773a'], ['amber', '#c98a14'], ['green', '#1a7f52'],\n];\n\nfunction Foundations() {\n  return (\n    <div style={{ display: 'grid', gap: 32 }}>\n      <div style={{ display: 'flex', gap: 24, alignItems: 'center', flexWrap: 'wrap' }}>\n        <Logo />\n        <span style={{ background: '#0e1a27', padding: 12, borderRadius: 4 }}><Logo tone=\"dark\" /></span>\n        <Logo wordmark={false} size={32} />\n      </div>\n      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(108px, 1fr))', maxWidth: 780, gap: 12 }}>\n        {swatches.map(([n, h]) => (\n          <div key={n} style={{ background: '#fff', borderRadius: 4, overflow: 'hidden' }}>\n            <div style={{ height: 48, background: h }} />\n            <div style={{ padding: 8, fontSize: 11 }}>{n}<br /><code>{h}</code></div>\n          </div>\n        ))}\n      </div>\n      <div style={{ display: 'grid', gap: 8, background: '#fff', padding: 16, borderRadius: 4 }}>\n        <span style={{ fontSize: 18, fontWeight: 600, color: '#0e1a27' }}>18 · KPI number 128</span>\n        <span style={{ fontSize: 17, fontWeight: 600, color: '#0e1a27' }}>17 · Page title · Cases</span>\n        <span style={{ fontSize: 13 }}>13 · Tabs and buttons</span>\n        <span style={{ fontSize: 12 }}>12 · Body and table cells</span>\n        <span style={{ fontSize: 11, color: '#5f6b7a' }}>11 · Meta and chips</span>\n        <span style={{ fontSize: 10, color: '#5f6b7a', textTransform: 'uppercase', letterSpacing: '.04em' }}>10 · Column heads</span>\n      </div>\n    </div>\n  );\n}\n\nconst meta: Meta<typeof Foundations> = { title: 'Foundations/Brand, colour and type', component: Foundations };\nexport default meta;\nexport const Default: StoryObj<typeof Foundations> = {};\n"
+      },
+      "stories": [
+        {
+          "id": "foundations-brand-colour-and-type--default",
+          "name": "Default",
+          "snippet": "const Default = () => <Foundations />;"
+        }
+      ],
+      "import": "import { Logo } from '../components';"
+    },
+    "components-button": {
+      "id": "components-button",
+      "path": "./src/stories/Basics.stories.tsx",
+      "name": "Button",
+      "jsDocTags": {},
+      "error": {
+        "name": "SB_CORE-COMMON_0034 (TypeScriptWithoutCompilerApiError)",
+        "message": "Storybook found TypeScript 7.0.2 as the `typescript` package. TypeScript 7 does not include the compiler API that Storybook uses to read your component types for Controls and the Docs args table.\n\nIf package.json has no `typescript` entry, your package manager installed TypeScript 7 for Storybook's peer dependency. Add `typescript@^6` to the devDependencies in package.json.\n\nIf your project uses TypeScript 7, install TypeScript 7 and TypeScript 6 side by side. In package.json, replace the `typescript` entry in devDependencies with these two entries:\n\n  \"@typescript/native\": \"npm:typescript@^7.0.2\",\n  \"typescript\": \"npm:@typescript/typescript6@^6.0.2\"\n\n`tsc` stays on TypeScript 7, and the `typescript` package is TypeScript 6. Both entries are necessary.\n\nThen install dependencies and restart Storybook.\n\nMore info: https://storybook.js.org/docs/configure/integration/typescript?ref=error#typescript-7\n"
+      },
+      "stories": [
+        {
+          "id": "components-button--primary",
+          "name": "Primary",
+          "snippet": "const Primary = () => <Button variant=\"primary\">Create case</Button>;"
+        },
+        {
+          "id": "components-button--secondary",
+          "name": "Secondary",
+          "snippet": "const Secondary = () => <Button variant=\"secondary\">Request documents</Button>;"
+        },
+        {
+          "id": "components-button--ghost",
+          "name": "Ghost",
+          "snippet": "const Ghost = () => <Button variant=\"ghost\">Customize metrics</Button>;"
+        },
+        {
+          "id": "components-button--danger",
+          "name": "Danger",
+          "snippet": "const Danger = () => <Button variant=\"danger\">Reject</Button>;"
+        }
+      ],
+      "import": "import { Button } from '../components';"
+    },
+    "components-case-tabs": {
+      "id": "components-case-tabs",
+      "path": "./src/stories/CaseTabs.stories.tsx",
+      "name": "Live",
+      "jsDocTags": {},
+      "error": {
+        "name": "No component import found",
+        "message": "No component file found for the \"Live\" component.\nsrc/stories/CaseTabs.stories.tsx: (22:0)\n> 22 | const meta: Meta<typeof Live> = { title: 'Components/Case tabs', component: Live };\n     | ^\n\n./src/stories/CaseTabs.stories.tsx:\nimport type { Meta, StoryObj } from '@storybook/react-vite';\nimport { useState } from 'react';\nimport { CaseTabs, type CaseTabItem } from '../components';\n\nconst queue: CaseTabItem[] = [\n  { id: 'mine', label: 'My queue', count: 12 }, { id: 'review', label: 'Needs review', count: 41 },\n  { id: 'flagged', label: 'Flagged', count: 17, flag: true }, { id: 'waiting', label: 'Waiting on applicant', count: 23 },\n  { id: 'all', label: 'All cases', count: 128 },\n];\nconst caseTabs: CaseTabItem[] = [\n  { id: 'overview', label: 'Overview' }, { id: 'docs', label: 'Documents', count: 9, flag: true },\n  { id: 'cib', label: 'CIB', count: 4, flag: true }, { id: 'score', label: 'Scorecard' },\n  { id: 'cash', label: 'Statements & cash flow', count: 2 }, { id: 'forensics', label: 'Forensics', count: 6, flag: true },\n  { id: 'decision', label: 'Decision' }, { id: 'audit', label: 'Audit' },\n];\n\nfunction Live({ items, start }: { items: CaseTabItem[]; start: string }) {\n  const [v, setV] = useState(start);\n  return <div style={{ background: '#fff' }}><CaseTabs items={items} value={v} onChange={setV} /></div>;\n}\n\nconst meta: Meta<typeof Live> = { title: 'Components/Case tabs', component: Live };\nexport default meta;\nexport const QueueViews: StoryObj<typeof Live> = { args: { items: queue, start: 'review' } };\nexport const InsideACase: StoryObj<typeof Live> = { args: { items: caseTabs, start: 'overview' } };\n"
+      },
+      "stories": [
+        {
+          "id": "components-case-tabs--queue-views",
+          "name": "Queue Views",
+          "snippet": "const QueueViews = () => (\n  <Live\n    items={[\n      { id: 'mine', label: 'My queue', count: 12 }, { id: 'review', label: 'Needs review', count: 41 },\n      { id: 'flagged', label: 'Flagged', count: 17, flag: true }, { id: 'waiting', label: 'Waiting on applicant', count: 23 },\n      { id: 'all', label: 'All cases', count: 128 },\n    ]}\n    start=\"review\"\n  />\n);"
+        },
+        {
+          "id": "components-case-tabs--inside-a-case",
+          "name": "Inside A Case",
+          "snippet": "const InsideACase = () => (\n  <Live\n    items={[\n      { id: 'overview', label: 'Overview' }, { id: 'docs', label: 'Documents', count: 9, flag: true },\n      { id: 'cib', label: 'CIB', count: 4, flag: true }, { id: 'score', label: 'Scorecard' },\n      { id: 'cash', label: 'Statements & cash flow', count: 2 }, { id: 'forensics', label: 'Forensics', count: 6, flag: true },\n      { id: 'decision', label: 'Decision' }, { id: 'audit', label: 'Audit' },\n    ]}\n    start=\"overview\"\n  />\n);"
+        }
+      ],
+      "import": "import { CaseTabs } from '../components';"
+    },
+    "components-cib-class": {
+      "id": "components-cib-class",
+      "path": "./src/stories/CibClass.stories.tsx",
+      "name": "CibClass",
+      "jsDocTags": {},
+      "error": {
+        "name": "SB_CORE-COMMON_0034 (TypeScriptWithoutCompilerApiError)",
+        "message": "Storybook found TypeScript 7.0.2 as the `typescript` package. TypeScript 7 does not include the compiler API that Storybook uses to read your component types for Controls and the Docs args table.\n\nIf package.json has no `typescript` entry, your package manager installed TypeScript 7 for Storybook's peer dependency. Add `typescript@^6` to the devDependencies in package.json.\n\nIf your project uses TypeScript 7, install TypeScript 7 and TypeScript 6 side by side. In package.json, replace the `typescript` entry in devDependencies with these two entries:\n\n  \"@typescript/native\": \"npm:typescript@^7.0.2\",\n  \"typescript\": \"npm:@typescript/typescript6@^6.0.2\"\n\n`tsc` stays on TypeScript 7, and the `typescript` package is TypeScript 6. Both entries are necessary.\n\nThen install dependencies and restart Storybook.\n\nMore info: https://storybook.js.org/docs/configure/integration/typescript?ref=error#typescript-7\n"
+      },
+      "stories": [
+        {
+          "id": "components-cib-class--classifications",
+          "name": "Classifications",
+          "snippet": "const Classifications = () => (\n  <div style={{ display: 'grid', gap: 8 }}>\n    {(['UC', 'SMA', 'SS', 'DF', 'BL'] as const).map((c) => <CibClass key={c} code={c} showLabel />)}\n  </div>\n);"
+        }
+      ],
+      "import": "import { CibClass } from '../components';"
+    },
+    "components-tag": {
+      "id": "components-tag",
+      "path": "./src/stories/Tag.stories.tsx",
+      "name": "Tag",
+      "jsDocTags": {},
+      "error": {
+        "name": "SB_CORE-COMMON_0034 (TypeScriptWithoutCompilerApiError)",
+        "message": "Storybook found TypeScript 7.0.2 as the `typescript` package. TypeScript 7 does not include the compiler API that Storybook uses to read your component types for Controls and the Docs args table.\n\nIf package.json has no `typescript` entry, your package manager installed TypeScript 7 for Storybook's peer dependency. Add `typescript@^6` to the devDependencies in package.json.\n\nIf your project uses TypeScript 7, install TypeScript 7 and TypeScript 6 side by side. In package.json, replace the `typescript` entry in devDependencies with these two entries:\n\n  \"@typescript/native\": \"npm:typescript@^7.0.2\",\n  \"typescript\": \"npm:@typescript/typescript6@^6.0.2\"\n\n`tsc` stays on TypeScript 7, and the `typescript` package is TypeScript 6. Both entries are necessary.\n\nThen install dependencies and restart Storybook.\n\nMore info: https://storybook.js.org/docs/configure/integration/typescript?ref=error#typescript-7\n"
+      },
+      "stories": [
+        {
+          "id": "components-tag--statuses",
+          "name": "Statuses",
+          "snippet": "const Statuses = () => (\n  <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>\n    <Tag tone=\"neutral\">Under review</Tag><Tag tone=\"amber\">Awaiting docs</Tag><Tag tone=\"green\">Approved · synced</Tag>\n    <Tag tone=\"red\">Flagged</Tag><Tag tone=\"blue\">Reading files</Tag><Tag tone=\"orange\">Check enum</Tag>\n  </div>\n);"
+        }
+      ],
+      "import": "import { Tag } from '../components';"
+    },
+    "data-display-metrics-and-ratings": {
+      "id": "data-display-metrics-and-ratings",
+      "path": "./src/stories/Metrics.stories.tsx",
+      "name": "KpiRow",
+      "jsDocTags": {},
+      "error": {
+        "name": "No component import found",
+        "message": "No component file found for the \"KpiRow\" component.\nsrc/stories/Metrics.stories.tsx: (17:0)\n> 17 | const meta: Meta<typeof KpiRow> = { title: 'Data display/Metrics and ratings', component: KpiRow };\n     | ^\n\n./src/stories/Metrics.stories.tsx:\nimport type { Meta, StoryObj } from '@storybook/react-vite';\nimport { KpiCell, SparkBars, SeverityBar, Ring, Bullet, ClassSquares, RiskGrade, RatingScale, gradeFrom } from '../components';\n\nfunction KpiRow() {\n  return (\n    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: 2 }}>\n      <KpiCell label=\"Open cases\" value=\"128\" viz={<SparkBars values={[6, 7, 7, 8, 9, 9, 10, 10, 11, 11, 12, 12]} />} delta=\"▲ 12 vs last week\" />\n      <KpiCell label=\"Flagged\" value=\"17\" viz={<SeverityBar parts={[{ n: 4, color: '#b42318' }, { n: 6, color: '#d9773a' }, { n: 7, color: '#e9c46a' }]} />} delta=\"4 critical · 6 high · 7 med\" />\n      <KpiCell label=\"Awaiting docs\" value=\"23\" viz={<Ring pct={62} />} delta=\"Median wait 2.4 days\" />\n      <KpiCell label=\"Median review\" value=\"11 min\" viz={<Bullet value={11} target={20} max={30} />} delta=\"▼ from 34 min · inside SLA\" />\n      <KpiCell label=\"CIB below rule\" value=\"6\" viz={<ClassSquares colors={['#e9c46a', '#e9c46a', '#e9c46a', '#d9773a', '#d9773a', '#b42318']} />} delta=\"SMA 3 · SS 2 · BL 1\" />\n      <KpiCell label=\"Synced today\" value=\"46\" viz={<Ring pct={98} color=\"#1a7f52\" />} delta=\"1 retried · 0 dead letter\" />\n    </div>\n  );\n}\n\nconst meta: Meta<typeof KpiRow> = { title: 'Data display/Metrics and ratings', component: KpiRow };\nexport default meta;\nexport const KpiTiles: StoryObj<typeof KpiRow> = {};\nexport const RiskGrades: StoryObj<typeof KpiRow> = {\n  render: () => (\n    <div style={{ display: 'grid', gap: 10, background: '#fff', padding: 16, width: 280 }}>\n      {([[92, 'UC'], [74, 'UC'], [68, 'SMA'], [61, 'SS'], [34, 'SMA']] as const).map(([a, c]) => (\n        <div key={a} style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12 }}>\n          <span>authenticity {a} · {c}</span><RiskGrade grade={gradeFrom(a, c)} />\n        </div>\n      ))}\n    </div>\n  ),\n};\nexport const Ratings: StoryObj<typeof KpiRow> = {\n  render: () => (\n    <div style={{ display: 'grid', gap: 18, background: '#fff', padding: 16, width: 260 }}>\n      <RatingScale title=\"ICRRS grade\" steps={['1', '2', '3', '4', '5', '6']} active={3} valueLabel=\"Marginal · 4 of 6\" />\n      <RatingScale title=\"CIB status · worst party\" steps={['UC', 'SMA', 'SS', 'DF', 'BL']} active={1} valueLabel=\"SMA\" color=\"#c98a14\" />\n      <RatingScale title=\"Cash flow rating\" steps={['Weak', 'Fair', 'Good', 'Strong']} active={1} valueLabel=\"Fair · 63\" color=\"#c98a14\" />\n    </div>\n  ),\n};\n"
+      },
+      "stories": [
+        {
+          "id": "data-display-metrics-and-ratings--kpi-tiles",
+          "name": "Kpi Tiles",
+          "snippet": "const KpiTiles = () => <KpiRow />;"
+        },
+        {
+          "id": "data-display-metrics-and-ratings--risk-grades",
+          "name": "Risk Grades",
+          "snippet": "const RiskGrades = () => (\n  <div style={{ display: 'grid', gap: 10, background: '#fff', padding: 16, width: 280 }}>\n    {([[92, 'UC'], [74, 'UC'], [68, 'SMA'], [61, 'SS'], [34, 'SMA']] as const).map(([a, c]) => (\n      <div key={a} style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12 }}>\n        <span>authenticity {a} · {c}</span><RiskGrade grade={gradeFrom(a, c)} />\n      </div>\n    ))}\n  </div>\n);"
+        },
+        {
+          "id": "data-display-metrics-and-ratings--ratings",
+          "name": "Ratings",
+          "snippet": "const Ratings = () => (\n  <div style={{ display: 'grid', gap: 18, background: '#fff', padding: 16, width: 260 }}>\n    <RatingScale title=\"ICRRS grade\" steps={['1', '2', '3', '4', '5', '6']} active={3} valueLabel=\"Marginal · 4 of 6\" />\n    <RatingScale title=\"CIB status · worst party\" steps={['UC', 'SMA', 'SS', 'DF', 'BL']} active={1} valueLabel=\"SMA\" color=\"#c98a14\" />\n    <RatingScale title=\"Cash flow rating\" steps={['Weak', 'Fair', 'Good', 'Strong']} active={1} valueLabel=\"Fair · 63\" color=\"#c98a14\" />\n  </div>\n);"
+        }
+      ],
+      "import": "import {\n  Bullet,\n  ClassSquares,\n  KpiCell,\n  RatingScale,\n  Ring,\n  RiskGrade,\n  SeverityBar,\n  SparkBars,\n} from '../components';"
+    },
+    "workflows-upload-mapping-and-access": {
+      "id": "workflows-upload-mapping-and-access",
+      "path": "./src/stories/Workflows.stories.tsx",
+      "name": "Mapping",
+      "jsDocTags": {},
+      "error": {
+        "name": "No component import found",
+        "message": "No component file found for the \"Mapping\" component.\nsrc/stories/Workflows.stories.tsx: (41:0)\n> 41 | const meta: Meta<typeof Mapping> = { title: 'Workflows/Upload, mapping and access', component: Mapping };\n     | ^\n\n./src/stories/Workflows.stories.tsx:\nimport type { Meta, StoryObj } from '@storybook/react-vite';\nimport { useState } from 'react';\nimport { DropZone, FieldMappingRow, PermissionCell } from '../components';\n\nconst columns = [\n  { source: 'Applicant Name', field: 'applicant.trade_name', sample: 'NIZAM & BROTHERS', match: 97 },\n  { source: 'Facility', field: 'case.product_code', sample: 'WC / CC', match: 71 },\n  { source: 'Biz Start', field: 'applicant.established_on', sample: '12/03/2014', match: 64 },\n  { source: 'Remarks', field: null, sample: 'called twice', match: 0 },\n];\nconst fields = ['applicant.trade_name', 'case.product_code', 'applicant.established_on', 'case.remarks'];\n\nfunction Mapping() {\n  const [choices, setChoices] = useState<Record<string, string | null>>({});\n  return (\n    <div style={{ maxWidth: 860, overflowX: 'auto' }}>\n      <div style={{ background: '#fff', minWidth: 860 }}>\n        {columns.map(({ source, field, match, sample }) => {\n          const edited = source in choices;\n          const value = edited ? choices[source] : field;\n          return <FieldMappingRow key={source} source={source} sample={sample}\n            match={value === field ? match : 0} field={value} options={fields}\n            status={!value ? 'skip' : edited || match >= 85 ? 'mapped' : 'pick'}\n            onChange={(next) => setChoices({ ...choices, [source]: next })} />;\n        })}\n      </div>\n    </div>\n  );\n}\n\nfunction DropExample() {\n  const [count, setCount] = useState(0);\n  return (\n    <div style={{ maxWidth: 720 }}>\n      <DropZone onFiles={(files) => setCount(files.length)} />\n      <output style={{ fontSize: 12 }}>{count > 0 && `${count} file${count === 1 ? '' : 's'} selected locally. Nothing uploaded.`}</output>\n    </div>\n  );\n}\n\nconst meta: Meta<typeof Mapping> = { title: 'Workflows/Upload, mapping and access', component: Mapping };\nexport default meta;\nexport const FieldMapping: StoryObj<typeof Mapping> = {};\nexport const Drop: StoryObj<typeof Mapping> = { render: () => <DropExample /> };\nexport const Permissions: StoryObj<typeof Mapping> = {\n  render: () => (\n    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 24, background: '#fff', padding: 16 }}>\n      <PermissionCell access=\"full\" color=\"#1a7f52\" /><PermissionCell access=\"scoped\" color=\"#c98a14\" /><PermissionCell access=\"none\" />\n    </div>\n  ),\n};\n"
+      },
+      "stories": [
+        {
+          "id": "workflows-upload-mapping-and-access--field-mapping",
+          "name": "Field Mapping",
+          "snippet": "const FieldMapping = () => <Mapping />;"
+        },
+        {
+          "id": "workflows-upload-mapping-and-access--drop",
+          "name": "Drop",
+          "snippet": "const Drop = () => <DropExample />;"
+        },
+        {
+          "id": "workflows-upload-mapping-and-access--permissions",
+          "name": "Permissions",
+          "snippet": "const Permissions = () => (\n  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 24, background: '#fff', padding: 16 }}>\n    <PermissionCell access=\"full\" color=\"#1a7f52\" /><PermissionCell access=\"scoped\" color=\"#c98a14\" /><PermissionCell access=\"none\" />\n  </div>\n);"
+        }
+      ],
+      "import": "import { DropZone, FieldMappingRow, PermissionCell } from '../components';"
+    },
+    "pages-landing": {
+      "id": "pages-landing",
+      "path": "./src/stories/Landing.stories.tsx",
+      "name": "Landing",
+      "jsDocTags": {},
+      "error": {
+        "name": "SB_CORE-COMMON_0034 (TypeScriptWithoutCompilerApiError)",
+        "message": "Storybook found TypeScript 7.0.2 as the `typescript` package. TypeScript 7 does not include the compiler API that Storybook uses to read your component types for Controls and the Docs args table.\n\nIf package.json has no `typescript` entry, your package manager installed TypeScript 7 for Storybook's peer dependency. Add `typescript@^6` to the devDependencies in package.json.\n\nIf your project uses TypeScript 7, install TypeScript 7 and TypeScript 6 side by side. In package.json, replace the `typescript` entry in devDependencies with these two entries:\n\n  \"@typescript/native\": \"npm:typescript@^7.0.2\",\n  \"typescript\": \"npm:@typescript/typescript6@^6.0.2\"\n\n`tsc` stays on TypeScript 7, and the `typescript` package is TypeScript 6. Both entries are necessary.\n\nThen install dependencies and restart Storybook.\n\nMore info: https://storybook.js.org/docs/configure/integration/typescript?ref=error#typescript-7\n"
+      },
+      "stories": [
+        {
+          "id": "pages-landing--english",
+          "name": "English",
+          "snippet": "const English = () => <Landing key=\"en\" libraryUrl=\"./\" initialLocale=\"en\" />;"
+        },
+        {
+          "id": "pages-landing--bangla",
+          "name": "Bangla",
+          "snippet": "const Bangla = () => <Landing key=\"bn\" libraryUrl=\"./\" initialLocale=\"bn\" />;"
+        }
+      ],
+      "import": "import { Landing } from '../landing/Landing';"
+    }
+  },
+  "meta": {
+    "docgen": "react-docgen",
+    "durationMs": 91
+  }
+}

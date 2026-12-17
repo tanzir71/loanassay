@@ -35,6 +35,16 @@ Run `npm run storybook` to browse the stories on port 6006, or `npm run build-st
 
 The examples in `src/stories/` cover brand and type, buttons, tags, CIB classes, case tabs, charts, ratings, field mapping, permissions and both landing pages. Use the arrow keys, Home and End to move between case tabs. The file picker example only displays a local count.
 
+## Publish from main
+
+GitHub Pages serves the committed `docs/` directory on `main` at `/loanassay/`. Repository Actions are disabled. There is no custom workflow.
+
+1. Run `npm ci` and `npm run stage:pages`. This type-checks both projects, builds into `dist/`, verifies the site assets and replaces the generated `docs/` directory.
+2. Run `npm run preview -- --outDir docs`. Check both languages, the setup prompt and the footer link to Storybook. The two Landing stories should show the sample screens.
+3. Commit the source changes and regenerated `docs/` together and push to `main`. Pages serves the prebuilt files directly with `.nojekyll`.
+
+Use `npm run build:pages` to build both sites locally without changing the published files. Keep `node_modules/`, `dist/` and `storybook-static/` out of Git.
+
 ## Licence
 
 [Apache 2.0](LICENSE). IBM Plex Sans, IBM Plex Mono and Hind Siliguri are bundled locally under their [font licences](public/fonts/).

@@ -12,7 +12,8 @@
     "preview": "vite preview",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build -o storybook-static",
-    "build:pages": "vite build && storybook build -o dist/storybook --quiet"
+    "build:pages": "npm run typecheck && vite build && storybook build -o dist/storybook --quiet",
+    "stage:pages": "npm run build:pages && node scripts/stage-pages.mjs"
   },
   "dependencies": {
     "@fontsource/hind-siliguri": "^5.3.1",
