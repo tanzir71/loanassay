@@ -7,6 +7,34 @@ root = (sys.argv[1] if len(sys.argv)>1 else "http://127.0.0.1:4173/loanassay/").
 pages = ["document-intake","policy-training","brand-voice"]
 snapshots = Path(".qa")
 snapshots.mkdir(exist_ok=True)
+
+
+def check_training(page, language, width):
+    section = page.locator("#training")
+    cards = section.locator(".sx-training > .sx-panel")
+    bounds = cards.evaluate_all("els => els.map(e => e.getBoundingClientRect().toJSON())")
+    assert len(bounds) == 4
+    columns = 4 if width >= 1100 else 2 if width >= 720 else 1
+    for i, card in enumerate(bounds):
+        if i % columns:
+            assert card["top"] == bounds[i - 1]["top"]
+            assert abs(card["left"] - bounds[i - 1]["right"] - 16) < 1
+        elif i:
+            assert card["top"] >= bounds[i - columns]["bottom"] + 15
+    if width == 1440:
+        assert [round(card["width"]) for card in bounds] == [300, 360, 340, 232]
+        assert all(abs(card["height"] - 366) < 1 for card in bounds)
+        if language == "en":
+            top = section.bounding_box()["y"]
+            assert abs(bounds[0]["top"] - top - 286) < 1
+            assert section.locator(".lp-sec__lead").bounding_box()["width"] == 680
+            assert abs(section.locator(".sx-foot").bounding_box()["y"] - top - 692) < 1
+        bars = section.locator(".la-branch i").evaluate_all(
+            "els => els.map(e => Math.round(e.getBoundingClientRect().top - els[0].getBoundingClientRect().top))"
+        )
+        assert bars == [0, 46, 92, 138]
+
+
 with sync_playwright() as pw:
     browser=pw.chromium.launch()
     page=browser.new_page(viewport={"width":1440,"height":960},device_scale_factor=0.5)
@@ -24,6 +52,8 @@ with sync_playwright() as pw:
                 errors.append((name, width,spans))
             if width in (1440,1280) and name in ("en","bn"):
                 assert page.locator(".lp-nav").bounding_box()["height"]<100
+            if name in ("en","bn"):
+                check_training(page, name, width)
             if width in (1440,390):
                 if name=='en' or name=='bn':
                     for section in (["retail","intake","capture","training","industries"] if name=='en' else ["retail","capture"]):

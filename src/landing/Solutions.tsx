@@ -22,11 +22,11 @@ export function SectionTitle({
     </>
   );
 }
-export function Lines({ widths }: { widths: number[] }) {
+export function Lines({ widths, base = 100 }: { widths: number[]; base?: number }) {
   return (
     <div className="sx-lines" aria-hidden>
       {widths.map((w, i) => (
-        <i style={{ width: w + '%' }} key={i} />
+        <i style={{ width: (w / base) * 100 + '%' }} key={i} />
       ))}
     </div>
   );
@@ -253,13 +253,13 @@ export function TrainingSection({ t }: Props) {
       >
         <div className="sx-panel sx-policy">
           <small>{d.policy}</small>
-          <Lines widths={[87, 100, 71]} />
+          <Lines base={252} widths={[220, 252, 180]} />
           <blockquote>
             <small>{d.sections[1]}</small>
             {d.clause}
           </blockquote>
-          <Lines widths={[97, 79, 94, 64]} />
-          <div>
+          <Lines base={252} widths={[244, 200, 236, 160]} />
+          <div className="sx-clauses">
             {d.sections.map((n) => (
               <span key={n}>{n}</span>
             ))}
@@ -270,7 +270,7 @@ export function TrainingSection({ t }: Props) {
           <h3>{d.completion}</h3>
           <small>{d.due}</small>
           <p>
-            <b>82%</b> {d.count}
+            <b>82%</b> <span>{d.count}</span>
           </p>
           <UnitBars units={d.units} />
         </div>
