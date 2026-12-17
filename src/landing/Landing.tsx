@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Logo, Button } from '../components';
-import { copy, SETUP_PROMPT, REPO_URL, type Locale } from './content';
+import { REPO_URL, type Locale } from './content';
+import { markets, regional, type Region } from './markets';
 import './landing.css';
 
 const STEP_COLORS = ['#01295f', '#01295f', '#0b7a87', '#0b7a87', '#0b7a87', '#c98a14', '#1a7f52', '#1a7f52'];
@@ -8,31 +9,125 @@ const PHASE_COLORS = ['#01295f', '#0b7a87', '#c98a14', '#1a7f52'];
 const pad = (n: number) => String(n).padStart(2, '0');
 
 /** Small visuals for the three problem cards. Mock data, shown in English in both locales. */
-function ProblemViz({ kind }: { kind: number }) {
+function ProblemViz({ kind, region }: { kind: number; region: Region }) {
+  if (region.code !== 'BD') {
+    const { t, amount } = regional(region);
+    const values = [1200000, 3100000, 5800000];
+    if (kind === 0)
+      return (
+        <div className="lp-viz" aria-hidden>
+          {[612450, 1032450, 822450, 758450].map((v, i) => (
+            <div key={v} className={'lp-viz__row ' + (i === 1 ? 'is-hi' : '')}>
+              <span>{[15, 18, 21, 26][i]}/11</span>
+              <b>{amount(v)}</b>
+            </div>
+          ))}
+        </div>
+      );
+    if (kind === 1)
+      return (
+        <div className="lp-viz" aria-hidden>
+          {t.docs.slice(0, 4).map((d, i) => (
+            <div className="lp-viz__row" key={d.en}>
+              {d.bn}
+              <i style={{ background: ['#1a7f52', '#1a7f52', '#c98a14', '#b42318'][i] }} />
+            </div>
+          ))}
+        </div>
+      );
+    return (
+      <div className="lp-viz" aria-hidden>
+        {values.map((v, i) => (
+          <div key={v} className="lp-viz__bar">
+            <div>
+              {t.docs[[1, 3, 4][i]].en}
+              <b>{amount(v)}</b>
+            </div>
+            <em style={{ width: v / 58000 + '%', background: ['#c4cbd3', '#0b7a87', '#b42318'][i] }} />
+          </div>
+        ))}
+      </div>
+    );
+  }
   if (kind === 0) {
-    const rows: [string, string, boolean][] = [['15 Nov', '6,12,450', false], ['18 Nov', '10,32,450', true], ['21 Nov', '8,22,450', false], ['26 Nov', '7,58,450', false]];
-    return <div className="lp-viz" aria-hidden="true">{rows.map(([d, v, hi]) => <div key={d} className={hi ? 'lp-viz__row is-hi' : 'lp-viz__row'}><span>{d}</span><b>{v}</b></div>)}</div>;
+    const rows: [string, string, boolean][] = [
+      ['15 Nov', '6,12,450', false],
+      ['18 Nov', '10,32,450', true],
+      ['21 Nov', '8,22,450', false],
+      ['26 Nov', '7,58,450', false],
+    ];
+    return (
+      <div className="lp-viz" aria-hidden="true">
+        {rows.map(([d, v, hi]) => (
+          <div key={d} className={hi ? 'lp-viz__row is-hi' : 'lp-viz__row'}>
+            <span>{d}</span>
+            <b>{v}</b>
+          </div>
+        ))}
+      </div>
+    );
   }
   if (kind === 1) {
-    const rows: [string, string][] = [['RJSC certificate signature', '#1a7f52'], ['Land record QR payload', '#1a7f52'], ['Audited accounts DVS code', '#c98a14'], ['Trade licence register', '#b42318']];
-    return <div className="lp-viz" aria-hidden="true">{rows.map(([l, c]) => <div key={l} className="lp-viz__row"><span>{l}</span><i style={{ background: c }} /></div>)}</div>;
+    const rows: [string, string][] = [
+      ['RJSC certificate signature', '#1a7f52'],
+      ['Land record QR payload', '#1a7f52'],
+      ['Audited accounts DVS code', '#c98a14'],
+      ['Trade licence register', '#b42318'],
+    ];
+    return (
+      <div className="lp-viz" aria-hidden="true">
+        {rows.map(([l, c]) => (
+          <div key={l} className="lp-viz__row">
+            <span>{l}</span>
+            <i style={{ background: c }} />
+          </div>
+        ))}
+      </div>
+    );
   }
-  const bars: [string, string, number, string][] = [['NBR return', '৳ 1.2 cr', 21, '#c4cbd3'], ['Statements', '৳ 3.1 cr', 54, '#0b7a87'], ['Audited', '৳ 5.8 cr', 100, '#b42318']];
-  return <div className="lp-viz" aria-hidden="true">{bars.map(([l, v, w, c]) => <div key={l} className="lp-viz__bar"><div><span>{l}</span><b>{v}</b></div><em style={{ width: `${w}%`, background: c }} /></div>)}</div>;
+  const bars: [string, string, number, string][] = [
+    ['NBR return', '৳ 1.2 cr', 21, '#c4cbd3'],
+    ['Statements', '৳ 3.1 cr', 54, '#0b7a87'],
+    ['Audited', '৳ 5.8 cr', 100, '#b42318'],
+  ];
+  return (
+    <div className="lp-viz" aria-hidden="true">
+      {bars.map(([l, v, w, c]) => (
+        <div key={l} className="lp-viz__bar">
+          <div>
+            <span>{l}</span>
+            <b>{v}</b>
+          </div>
+          <em style={{ width: `${w}%`, background: c }} />
+        </div>
+      ))}
+    </div>
+  );
 }
 
 type LandingProps = {
   initialLocale?: Locale;
-  onLocaleChange?: (locale: Locale) => void;
+  market?: Region;
+  selectMarket?: (region?: Region) => void;
+  automatic?: boolean;
   libraryUrl?: string;
 };
 
-export function Landing({ initialLocale = 'en', onLocaleChange, libraryUrl = `${import.meta.env.BASE_URL}storybook/` }: LandingProps) {
+export function Landing({
+  initialLocale = 'en',
+  market,
+  selectMarket,
+  automatic,
+  libraryUrl = `${import.meta.env.BASE_URL}storybook/`,
+}: LandingProps) {
   const [locale, setLocale] = useState<Locale>(initialLocale);
   const [copied, setCopied] = useState(false);
   const prompt = useRef<HTMLPreElement>(null);
-  const t = copy[locale];
-  const nextLocale = locale === 'en' ? 'bn' : 'en';
+  const region = market || { code: 'BD', language: locale };
+  const { code, language } = region;
+  const { t, promptText, amount } = regional(region);
+  const local = markets[code][1],
+    nextLocale = language === 'en' ? local : 'en';
 
   useEffect(() => {
     if (!copied) return;
@@ -42,7 +137,7 @@ export function Landing({ initialLocale = 'en', onLocaleChange, libraryUrl = `${
 
   async function copyPrompt() {
     try {
-      await navigator.clipboard.writeText(SETUP_PROMPT);
+      await navigator.clipboard.writeText(promptText);
       setCopied(true);
     } catch {
       // A browser may deny clipboard access in an embedded preview.
@@ -56,7 +151,11 @@ export function Landing({ initialLocale = 'en', onLocaleChange, libraryUrl = `${
   }
 
   return (
-    <div className="lp" lang={locale}>
+    <div
+      className={'lp ' + (code !== 'BD' ? 'regional' : '')}
+      lang={language}
+      dir={['ur', 'ar'].includes(language) ? 'rtl' : 'ltr'}
+    >
       <header className="lp-nav">
         <Logo size={28} />
         <nav>
@@ -65,11 +164,42 @@ export function Landing({ initialLocale = 'en', onLocaleChange, libraryUrl = `${
           <a href="#screens">{t.nav.screens}</a>
           <a href="#setup">{t.nav.setup}</a>
           <a href="#roadmap">{t.nav.roadmap}</a>
-          <button className="lp-lang" lang={nextLocale} onClick={() => {
-            setLocale(nextLocale);
-            onLocaleChange?.(nextLocale);
-          }}>{t.nav.lang}</button>
-          <a className="lp-btn lp-btn--navy" href={REPO_URL}>{t.nav.github}</a>
+          {selectMarket && (
+            <select
+              className="lp-lang country"
+              aria-label="Country or region"
+              title="Country or region · automatic selection uses country.is"
+              value={automatic ? 'auto' : code}
+              onChange={(e) => {
+                const c = e.target.value;
+                selectMarket(c === 'auto' ? undefined : { code: c, language: markets[c][1] });
+              }}
+            >
+              <option value="auto">Auto · {code}</option>
+              {Object.entries(markets)
+                .sort((a, b) => a[1][0].localeCompare(b[1][0]))
+                .map(([k, [label]]) => (
+                  <option key={k} value={k}>
+                    {label}
+                  </option>
+                ))}
+            </select>
+          )}
+          {local !== 'en' && (
+            <button
+              className="lp-lang"
+              lang={nextLocale}
+              onClick={() => {
+                if (selectMarket) selectMarket({ code, language: nextLocale });
+                else setLocale(locale === 'en' ? 'bn' : 'en');
+              }}
+            >
+              {t.nav.lang}
+            </button>
+          )}
+          <a className="lp-btn lp-btn--navy" href={REPO_URL}>
+            {t.nav.github}
+          </a>
         </nav>
       </header>
 
@@ -80,16 +210,41 @@ export function Landing({ initialLocale = 'en', onLocaleChange, libraryUrl = `${
             <h1>{t.title}</h1>
             <p className="lp-lead">{t.lead}</p>
             <div className="lp-cta">
-              <a className="lp-btn lp-btn--navy" href="#setup">{t.ctaPrimary}</a>
-              <a className="lp-btn lp-btn--soft" href="#screens">{t.ctaSecondary}</a>
+              <a className="lp-btn lp-btn--navy" href="#setup">
+                {t.ctaPrimary}
+              </a>
+              <a className="lp-btn lp-btn--soft" href="#screens">
+                {t.ctaSecondary}
+              </a>
             </div>
-            <ul className="lp-chips">{t.chips.map((c) => <li key={c}>{c}</li>)}</ul>
+            <ul className="lp-chips">
+              {t.chips.map((c) => (
+                <li key={c}>{c}</li>
+              ))}
+            </ul>
           </div>
           <div className="lp-hero__art" aria-hidden="true">
-            <img src={`${import.meta.env.BASE_URL}screens/D2-case-overview-risk.png`} width="1296" height="810" fetchPriority="high" alt="" />
+            <img
+              src={`${import.meta.env.BASE_URL}screens/D2-case-overview-risk.png`}
+              width="1296"
+              height="810"
+              fetchPriority="high"
+              alt=""
+            />
             <div className="lp-verdict">
-              <div><strong>34</strong><span>Authenticity · high risk</span></div>
-              <p>15 Nov closes at ৳ 6,12,450. 18 Nov adds ৳ 4,20,000 the issuer never recorded.</p>
+              <div>
+                <strong>34</strong>
+                <span>{code === 'BD' ? 'Authenticity · high risk' : t.problem.cards[0].title}</span>
+              </div>
+              <p>
+                {code === 'BD' ? (
+                  '15 Nov closes at ৳ 6,12,450. 18 Nov adds ৳ 4,20,000 the issuer never recorded.'
+                ) : (
+                  <bdi dir="ltr">
+                    15/11 · {amount(612450)} → 18/11 · +{amount(420000)}
+                  </bdi>
+                )}
+              </p>
               <code>content.balance_break</code>
             </div>
           </div>
@@ -97,7 +252,14 @@ export function Landing({ initialLocale = 'en', onLocaleChange, libraryUrl = `${
 
         <section className="lp-docs">
           <p>{t.docsLabel}</p>
-          <ul>{t.docs.map((d) => <li key={d.en}><b>{d.en}</b><span lang="bn">{d.bn}</span></li>)}</ul>
+          <ul>
+            {t.docs.map((d) => (
+              <li key={d.en}>
+                <b>{d.en}</b>
+                <span lang={code === 'BD' ? 'bn' : language}>{d.bn}</span>
+              </li>
+            ))}
+          </ul>
         </section>
 
         <section className="lp-sec lp-sec--white">
@@ -107,8 +269,10 @@ export function Landing({ initialLocale = 'en', onLocaleChange, libraryUrl = `${
           <div className="lp-grid lp-grid--3">
             {t.problem.cards.map((c, i) => (
               <article key={c.title} className="lp-card">
-                <ProblemViz kind={i} />
-                <h3>{c.title}</h3><p>{c.body}</p><small>{c.tag}</small>
+                <ProblemViz kind={i} region={region} />
+                <h3>{c.title}</h3>
+                <p>{c.body}</p>
+                <small>{c.tag}</small>
               </article>
             ))}
           </div>
@@ -118,7 +282,14 @@ export function Landing({ initialLocale = 'en', onLocaleChange, libraryUrl = `${
           <p className="lp-num">{t.how.num}</p>
           <h2>{t.how.title}</h2>
           <ol className="lp-steps">
-            {t.how.steps.map((s, i) => <li key={s.title}><em style={{ background: STEP_COLORS[i] }} /><span>{pad(i + 1)}</span><h3>{s.title}</h3><p>{s.body}</p></li>)}
+            {t.how.steps.map((s, i) => (
+              <li key={s.title}>
+                <em style={{ background: STEP_COLORS[i] }} />
+                <span>{pad(i + 1)}</span>
+                <h3>{s.title}</h3>
+                <p>{s.body}</p>
+              </li>
+            ))}
           </ol>
         </section>
 
@@ -126,10 +297,25 @@ export function Landing({ initialLocale = 'en', onLocaleChange, libraryUrl = `${
           <p className="lp-num">{t.models.num}</p>
           <h2>{t.models.title}</h2>
           <div className="lp-models">
-            <div className="lp-models__stats">{t.models.stats.map((s) => <div key={s.value}><strong>{s.value}</strong><p>{s.body}</p></div>)}</div>
+            <div className="lp-models__stats">
+              {t.models.stats.map((s) => (
+                <div key={s.value}>
+                  <strong>{s.value}</strong>
+                  <p>{s.body}</p>
+                </div>
+              ))}
+            </div>
             <div className="lp-summary">
-              <header><b>{t.models.summaryTitle}</b><span>{t.models.summaryMeta}</span></header>
-              {t.models.lines.map((l) => <div key={l.ev} className="lp-summary__line"><p>{l.text}</p><code>{l.ev}</code></div>)}
+              <header>
+                <b>{t.models.summaryTitle}</b>
+                <span>{t.models.summaryMeta}</span>
+              </header>
+              {t.models.lines.map((l) => (
+                <div key={l.ev} className="lp-summary__line">
+                  <p>{l.text}</p>
+                  <code>{l.ev}</code>
+                </div>
+              ))}
               <footer>{t.models.summaryFoot}</footer>
             </div>
           </div>
@@ -140,7 +326,17 @@ export function Landing({ initialLocale = 'en', onLocaleChange, libraryUrl = `${
           <h2>{t.screens.title}</h2>
           <p className="lp-sec__lead">{t.screens.lead}</p>
           <div className="lp-grid lp-grid--2">
-            {t.screens.items.map((s) => <figure key={s.title} className="lp-shot"><div><img src={s.src} alt={s.title} loading="lazy" /></div><figcaption><h3>{s.title}</h3><p>{s.body}</p></figcaption></figure>)}
+            {t.screens.items.map((s) => (
+              <figure key={s.title} className="lp-shot">
+                <div>
+                  <img src={s.src} alt={s.title} loading="lazy" />
+                </div>
+                <figcaption>
+                  <h3>{s.title}</h3>
+                  <p>{s.body}</p>
+                </figcaption>
+              </figure>
+            ))}
           </div>
         </section>
 
@@ -149,12 +345,30 @@ export function Landing({ initialLocale = 'en', onLocaleChange, libraryUrl = `${
           <h2>{t.setup.title}</h2>
           <p className="lp-sec__lead">{t.setup.lead}</p>
           <div className="lp-setup">
-            <ol>{t.setup.steps.map((s, i) => <li key={s.title}><span>{pad(i + 1)}</span><div><b>{s.title}</b><p>{s.body}</p></div></li>)}</ol>
+            <ol>
+              {t.setup.steps.map((s, i) => (
+                <li key={s.title}>
+                  <span>{pad(i + 1)}</span>
+                  <div>
+                    <b>{s.title}</b>
+                    <p>{s.body}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
             <div className="lp-prompt">
-              <header><i /><i /><i /><span>setup-prompt.txt</span>
-                <Button variant="primary" aria-live="polite" onClick={copyPrompt}>{copied ? t.setup.copied : t.setup.copy}</Button>
+              <header>
+                <i />
+                <i />
+                <i />
+                <span>setup-prompt.txt</span>
+                <Button variant="primary" aria-live="polite" onClick={copyPrompt}>
+                  {copied ? t.setup.copied : t.setup.copy}
+                </Button>
               </header>
-              <pre lang="en" ref={prompt}>{SETUP_PROMPT}</pre>
+              <pre lang="en" dir="ltr" ref={prompt}>
+                {promptText}
+              </pre>
             </div>
           </div>
         </section>
@@ -163,21 +377,43 @@ export function Landing({ initialLocale = 'en', onLocaleChange, libraryUrl = `${
           <p className="lp-num">{t.roadmap.num}</p>
           <h2>{t.roadmap.title}</h2>
           <div className="lp-grid lp-grid--4">
-            {t.roadmap.phases.map((p, i) => <article key={p.phase} className="lp-card lp-card--phase"><em style={{ background: PHASE_COLORS[i] }} /><small>{p.phase}</small><h3>{p.title}</h3><p>{p.body}</p></article>)}
+            {t.roadmap.phases.map((p, i) => (
+              <article key={p.phase} className="lp-card lp-card--phase">
+                <em style={{ background: PHASE_COLORS[i] }} />
+                <small>{p.phase}</small>
+                <h3>{p.title}</h3>
+                <p>{p.body}</p>
+              </article>
+            ))}
           </div>
         </section>
 
         <section className="lp-final">
-          <div><h2>{t.cta.title}</h2><p>{t.cta.body}</p></div>
+          <div>
+            <h2>{t.cta.title}</h2>
+            <p>{t.cta.body}</p>
+          </div>
           <div className="lp-cta">
-            <a className="lp-btn lp-btn--white" href="#setup">{t.ctaPrimary}</a>
-            <a className="lp-btn lp-btn--deep" href={REPO_URL}>{t.nav.github}</a>
+            <a className="lp-btn lp-btn--white" href="#setup">
+              {t.ctaPrimary}
+            </a>
+            <a className="lp-btn lp-btn--deep" href={REPO_URL}>
+              {t.nav.github}
+            </a>
           </div>
         </section>
       </main>
       <footer className="lp-footer">
         <Logo size={24} />
-        <div><span>{t.footer.licence}</span><span>{t.footer.mock}</span></div>
+        <div>
+          <span>{t.footer.licence}</span>
+          <span>{t.footer.mock}</span>
+        </div>
+        {selectMarket && (
+          <a href="https://country.is/" rel="noreferrer">
+            IP · country.is
+          </a>
+        )}
         <a href={libraryUrl}>{t.footer.storybook}</a>
         <a href="https://tanziro.com">{t.footer.credit}</a>
       </footer>

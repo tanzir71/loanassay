@@ -20,6 +20,14 @@ Open [the workspace](http://127.0.0.1:8090/). The initializer prints single-use 
 
 ## Local development
 
+### Regional landing pages
+
+The public landing page uses a browser request to [Country](https://country.is/) to pick a market. That service sees the visitor's IP address. The page uses only the country code and sends neither cookies nor a referrer. A URL or saved selection skips the lookup. The private workspace never calls this service.
+
+Choose a market in the header, or share a link such as [India in Hindi](https://tanzir71.github.io/loanassay/?market=IN&lang=hi) or [Pakistan in English](https://tanzir71.github.io/loanassay/?market=PK&lang=en). Choose Auto to clear the saved preference. The fallback uses the browser region if detection fails, then Bangladesh in English.
+
+The profiles in `src/landing/markets.ts` are editorial choices for lenders comparing SME records, credit reports and bank statements. Local identifiers and currencies are illustrative. Screens show the original Bangladesh example. Check translations and terminology locally before a market launch.
+
 Use Node.js 22.12 or later and npm.
 
 ```sh
