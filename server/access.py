@@ -159,12 +159,19 @@ def login(data: Login, response: Response):
                     "qr": base64.b64encode(png.getvalue()).decode(),
                 }
             step = now() // otp.interval
-            if (
-                correct
-                and data.code.isdigit()
-                and step > row["otp_step"]
-                and otp.verify(data.code)
-            ):
+            # A code entered just before rollover may arrive one interval later.
+            matched = next(
+                (
+                    step - offset
+                    for offset in (0, 1)
+                    if data.code.isascii()
+                    and hmac.compare_digest(
+                        data.code, otp.at((step - offset) * otp.interval)
+                    )
+                ),
+                -1,
+            )
+            if correct and matched > row["otp_step"]:
                 if invited:
                     require(
                         len(data.replacement) >= 12
@@ -176,7 +183,7 @@ def login(data: Login, response: Response):
                         "UPDATE users SET hash=?,expires=NULL WHERE id=?",
                         (passwd(data.replacement), staff),
                     )
-                db.execute("UPDATE users SET otp_step=? WHERE id=?", (step, staff))
+                db.execute("UPDATE users SET otp_step=? WHERE id=?", (matched, staff))
                 session(db, staff, response)
                 return {"ok": True}
             failures = row["failures"] + 1

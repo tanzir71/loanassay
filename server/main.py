@@ -6,7 +6,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.exceptions import RequestValidationError
 
-from . import access
+from . import access, cases, files
 from .store import setup_db, transaction, user, get
 
 bundle = Path(__file__).resolve().parent.parent / "app-dist"
@@ -20,6 +20,8 @@ async def lifespan(app):
 
 app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
 app.include_router(access.api)
+app.include_router(cases.api)
+app.include_router(files.api)
 
 
 @app.exception_handler(RequestValidationError)
@@ -59,7 +61,12 @@ async def boundary(req: Request, nxt):
 def current(req: Request):
     with transaction() as db:
         me = user(db, req)
-        return {"me": me, "steps": get(db, "steps", ["workspace"]), "shadow": True}
+        return {
+            "me": me,
+            "steps": get(db, "steps", ["workspace"]),
+            "shadow": True,
+            "sample": get(db, "sample", False),
+        }
 
 
 @app.get("/")
