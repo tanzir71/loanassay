@@ -9,14 +9,14 @@ type Preview = {
 
 export function Manual() {
   const { reload } = useDesk(),
-    { allowed, notify } = useBank();
+    { allowed, notify, publicDemo } = useBank();
   const [preview, set] = useState<Preview>();
   const canApply = preview && !preview.errors.length && preview.changes.length > 0;
   return (
     <>
       <Header title="Manual sync" path="Work" status={<Tag tone="green">No connector needed</Tag>}>
         <Button onClick={() => csv('applications.csv', template)}>Get template</Button>
-        <Button onClick={() => go('bulk')}>Import new cases</Button>
+        {allowed('start') && <Button onClick={() => go('bulk')}>Import new cases</Button>}
         <Button onClick={() => go('cases')}>Choose cases to export</Button>
       </Header>
       <div className="stack">
@@ -48,7 +48,7 @@ export function Manual() {
               submit={async (form) => {
                 const result = await api<Preview>(
                   'manual/reconcile?commit=' + !!canApply,
-                  new FormData(form),
+                  publicDemo ? {} : new FormData(form),
                 );
                 set(result);
                 if (result.committed) {
@@ -59,13 +59,28 @@ export function Manual() {
               }}
             >
               <div className="row wrap">
-                <input name="file" type="file" accept=".csv,.xlsx" required onChange={() => set(undefined)} />
+                {publicDemo ? (
+                  <p>
+                    Sample return.csv · Fictional businesses have updated annual turnover. No files leave this
+                    tab.
+                  </p>
+                ) : (
+                  <input
+                    name="file"
+                    type="file"
+                    accept=".csv,.xlsx"
+                    required
+                    onChange={() => set(undefined)}
+                  />
+                )}
                 <Button variant="primary">
                   {canApply
                     ? 'Apply ' +
                       preview.changes.length +
                       (preview.changes.length === 1 ? ' change' : ' changes')
-                    : 'Check returned file'}
+                    : publicDemo
+                      ? 'Check sample return'
+                      : 'Check returned file'}
                 </Button>
               </div>
               {preview && (

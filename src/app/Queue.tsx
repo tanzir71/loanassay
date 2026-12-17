@@ -461,7 +461,7 @@ function Graphs({ rows }: { rows: Loan[] }) {
   );
 }
 export function Queue() {
-  const { allowed, me, route, sample, steps, publicDemo, notify } = useBank(),
+  const { allowed, me, route, sample, steps, notify } = useBank(),
     { items, products, customize, search, query, lastPull, dead, system, reload } = useDesk(),
     { own, forScope } = useLayout();
   const [product, productFilter] = useState(''),
@@ -488,58 +488,23 @@ export function Queue() {
   const scores = allowed('see'),
     layout = forScope(own);
   const exportRows = async (reports = false) => {
-    if (!publicDemo) {
-      const refs = view
-        .filter(
-          (r) =>
-            (me.permissions.export === 'full' || r.maker === me.id) &&
-            (!selected.length || selected.includes(r.ref)),
-        )
-        .map((r) => r.ref);
-      if (!refs.length) return notify('Select exportable cases in this view.');
-      if (reports) {
-        const result = await api('manual/reports', { refs });
-        download('loanassay-reviews.json', JSON.stringify(result, null, 2), 'application/json');
-        return;
-      }
-      const rows = await api<Record<string, string | number | null>[]>('manual/export', { refs });
-      csv('loanassay-sync.csv', [
-        Object.keys(rows[0]),
-        ...rows.map((r) => Object.values(r).map((v) => v ?? '')),
-      ]);
+    const refs = view
+      .filter(
+        (r) =>
+          (me.permissions.export === 'full' || r.maker === me.id) &&
+          (!selected.length || selected.includes(r.ref)),
+      )
+      .map((r) => r.ref);
+    if (!refs.length) return notify('Select exportable cases in this view.');
+    if (reports) {
+      const result = await api('manual/reports', { refs });
+      download('loanassay-reviews.json', JSON.stringify(result, null, 2), 'application/json');
       return;
     }
-    csv('cases.csv', [
-      [
-        'Reference',
-        'Business',
-        'Product',
-        'Amount BDT',
-        'Branch',
-        'Stage',
-        'Received',
-        'Authenticity',
-        'CIB',
-        'Risk',
-      ],
-      ...view
-        .filter(
-          (r) =>
-            (me.permissions.export === 'full' || r.maker === me.id) &&
-            (!selected.length || selected.includes(r.ref)),
-        )
-        .map((r) => [
-          r.ref,
-          r.name,
-          r.product,
-          r.amount,
-          r.branch,
-          r.stage,
-          when(r.created),
-          r.auth ?? '',
-          r.worst ?? '',
-          r.grade ?? '',
-        ]),
+    const rows = await api<Record<string, string | number | null>[]>('manual/export', { refs });
+    csv('loanassay-sync.csv', [
+      Object.keys(rows[0]),
+      ...rows.map((r) => Object.values(r).map((v) => v ?? '')),
     ]);
   };
   return (
@@ -559,7 +524,7 @@ export function Queue() {
             Customize metrics
           </Button>
         )}
-        {!publicDemo && allowed('export') && (
+        {allowed('export') && (
           <Button variant="ghost" onClick={() => exportRows(true)}>
             Review JSON
           </Button>

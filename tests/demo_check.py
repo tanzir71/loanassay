@@ -1,5 +1,6 @@
 """Run against a Vite preview or the published GitHub Pages URL with Playwright."""
 
+import json
 import sys
 from urllib.parse import parse_qs, urlsplit
 
@@ -149,6 +150,28 @@ with sync_playwright() as playwright:
     button("Check 3 rows").click()
     button("Create 3 cases").click()
     expect(page.locator("tbody tr")).to_have_count(18)
+    with page.expect_download() as returned:
+        button("Export").click()
+    assert "application_id,reference,revision" in returned.value.path().read_text(
+        encoding="utf-8-sig"
+    ).replace('"', "")
+    button("Manual sync").click()
+    assert page.locator("input[type=file]").count() == 0
+    button("Check sample return").click()
+    expect(page.locator(".panel").last).to_contain_text("2 changes · 0 errors")
+    button("Apply 2 changes").click()
+    expect(page.locator("tbody tr")).to_have_count(18)
+    with page.expect_download() as reports:
+        button("Review JSON").click()
+    data = json.loads(reports.value.path().read_text(encoding="utf-8-sig"))
+    assert data["demo"]
+    assert (
+        sum(
+            any(entry["operation"] == "manual" for entry in c["history"])
+            for c in data["reviews"]
+        )
+        == 2
+    )
     button("Pull now").click()
     expect(page.locator("tbody tr")).to_have_count(21)
     button("Pull now").click()
@@ -234,7 +257,7 @@ with sync_playwright() as playwright:
             page.goto(site + "demo/?sample=applicant")
     assert not errors, errors
     print(
-        "Passed localized entry, case review, decisions, audit, intake, bulk import, sync, reset, signed intake exports, training, certificate, approved copy and mobile layout.",
+        "Passed localized entry, case review, decisions, audit, intake, bulk import, CSV and JSON downloads, reconciliation, sync, reset, signed intake exports, training, certificate, approved copy and mobile layout.",
         site,
     )
     browser.close()

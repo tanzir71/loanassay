@@ -1,3 +1,4 @@
+import { Manual } from '../app/Manual';
 import { Retail } from '../app/Retail';
 import { Apply } from '../app/Apply';
 import { Training } from '../app/Training';
@@ -35,6 +36,7 @@ const samples: Record<string, string> = {
   'policy-training': 'training/take/course',
   'brand-voice': 'voice/post',
   retail: 'retail',
+  manual: 'manual',
   applicant: 'apply/sample',
 };
 const current = () => location.hash.slice(1) || samples[params.get('sample') || ''] || 'cases';
@@ -240,6 +242,7 @@ function Demo() {
           {nav('review', 'Review queue', rows.filter(review).length)}
           {nav('flagged', 'Flagged', rows.filter(flagged).length)}
           {isMaker && nav('bulk', 'Bulk upload')}
+          {nav('manual', 'Manual sync')}
           {nav('documents', 'Document intake')}
           {nav('training', 'My training')}
           {nav('voice', 'Brand voice')}
@@ -296,6 +299,8 @@ function Demo() {
             <Voice />
           ) : page === 'documents' ? (
             <Documents />
+          ) : page === 'manual' ? (
+            <Manual />
           ) : page === 'sync' ? (
             <Sync />
           ) : page === 'bulk' && isMaker ? (

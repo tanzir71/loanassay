@@ -40,6 +40,7 @@ function initial() {
     layouts: {} as Queue['layouts'],
     maps: new Map<string, Record<string, string>>(),
     jobs: [] as Job[],
+    downloads: [] as { at: number; actor: string; ref: string; event: string }[],
     next: 382,
   };
 }
@@ -252,16 +253,89 @@ function audit(ref: string | null) {
     })),
   ]);
   return rows
+    .concat(store.downloads)
     .sort((a, b) => a.at - b.at)
     .map((r, i) => ({ ...r, id: i + 1, hash: 'demo-' + (i + 1) }))
     .filter((r) => !ref || r.ref === ref)
     .reverse();
+}
+function manual(action: string, refs: string[], commit: boolean) {
+  if (action === 'reconcile') {
+    if (store.role !== 'Maker') throw Error('Switch to Maker to apply sample changes.');
+    const cases = store.cases.filter((c) => open(asLoan(c)) && c.stage !== 'Committee').slice(0, 2);
+    if (!cases.length) throw Error('Reset the demo to try this sample.');
+    const changes = cases.map((c, i) => ({
+      ref: c.ref,
+      before: [c.amount, c.financial.turnover || 0],
+      after: [c.amount, (c.financial.turnover || 0) + 150000 * (i + 1)],
+      reason: c.name + ' · revised annual statement',
+    }));
+    if (commit)
+      cases.forEach((c, i) => {
+        const { after, reason } = changes[i];
+        c.financial.turnover = after[1];
+        c.stage = 'Under review';
+        c.recommendation = null;
+        delete c.sampleScores;
+        c.flags = [];
+        c.updated = now();
+        c.revision++;
+        c.history.push({ operation: 'manual', by: maker, at: c.updated, reason, state: 'Reconciled' });
+        assess(c);
+      });
+    return { changes, errors: [], committed: commit };
+  }
+  const cases = store.cases.filter((c) => refs.includes(c.ref));
+  for (const c of cases)
+    store.downloads.push({
+      at: now(),
+      actor: store.role === 'Maker' ? maker : checker,
+      ref: c.ref,
+      event: action === 'reports' ? 'Exported shadow review' : 'Manual sync · exported CSV',
+    });
+  const decision = (c: Detail) =>
+    [...c.history].reverse().find((h) => h.operation === 'decision')?.state || '';
+  if (action === 'reports')
+    return {
+      demo: true,
+      exported: now(),
+      reviews: cases.map((c) => ({
+        mode: 'Shadow · fictional data',
+        case: { ref: c.ref, name: c.name, amount: c.amount, stage: c.stage },
+        policy: c.policy.name,
+        rulesVersion: c.rules.version,
+        documents: c.documents.map(({ kind, sha, version, verified }) => ({ kind, sha, version, verified })),
+        missing: c.missing,
+        flags: c.flags,
+        history: c.history,
+        mappedValues: { decision: decision(c), status: c.stage, authenticity: c.auth, cib: c.cib },
+      })),
+    };
+  return cases.map((c) => ({
+    application_id: c.external,
+    reference: c.ref,
+    revision: c.revision,
+    business_name: c.name,
+    product: c.product,
+    branch_code: c.branch,
+    amount: c.amount,
+    annual_turnover: c.financial.turnover || 0,
+    stage: c.stage,
+    decision: decision(c),
+    authenticity: c.auth,
+    cib: c.worst,
+    risk_grade: c.grade,
+    updated: c.updated,
+    reason: '',
+  }));
 }
 function handle(path: string, body?: unknown) {
   const [route, query] = path.split('?');
   const [root, ref, operation] = route.split('/');
   const params = new URLSearchParams(query);
   switch (root) {
+    case 'manual':
+      return manual(ref, (body as { refs?: string[] }).refs || [], params.get('commit') === 'true');
     case 'retail':
       return retailDemo(path, body, store.role === 'Maker' ? maker : checker);
     case 'training':
