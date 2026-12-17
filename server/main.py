@@ -6,7 +6,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.exceptions import RequestValidationError
 
-from . import access, cases, files
+from . import access, cases, files, imports
 from .store import setup_db, transaction, user, get
 
 bundle = Path(__file__).resolve().parent.parent / "app-dist"
@@ -22,6 +22,7 @@ app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None
 app.include_router(access.api)
 app.include_router(cases.api)
 app.include_router(files.api)
+app.include_router(imports.api)
 
 
 @app.exception_handler(RequestValidationError)

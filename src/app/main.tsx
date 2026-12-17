@@ -14,6 +14,7 @@ import { DeskContext, review, flagged, type Queue as Rows, type Upload } from '.
 import upload from './assets/upload.svg';
 import './desk.css';
 import { Case, Audit } from './Case';
+import { Bulk } from './Bulk';
 import { Team } from './Team';
 
 const Brand = () => (
@@ -447,7 +448,9 @@ function Desk({ logout }: { logout: () => void }) {
         )}
       </nav>
       <main className="work" key={route.join('/')}>
-        {page === 'case' && loanAccess ? (
+        {page === 'bulk' && allowed('start') ? (
+          <Bulk />
+        ) : page === 'case' && loanAccess ? (
           <Case />
         ) : page === 'audit' && allowed('audit') ? (
           <Audit />
