@@ -18,6 +18,8 @@ import { Connector, Sync } from './Sync';
 import { Setup } from './Setup';
 import { Bulk } from './Bulk';
 import { Team } from './Team';
+import { ModulesScreen } from './Modules';
+import { Manual } from './Manual';
 
 const Brand = () => (
   <span className="brand">
@@ -189,8 +191,13 @@ function App() {
     window.addEventListener('signedout', clear);
     window.addEventListener('unhandledrejection', error);
     api<Info>('info').then(configure);
+    const focused = () => {
+      if (document.visibilityState === 'visible') refresh();
+    };
+    document.addEventListener('visibilitychange', focused);
     refresh();
     return () => {
+      document.removeEventListener('visibilitychange', focused);
       window.removeEventListener('hashchange', change);
       window.removeEventListener('signedout', clear);
       window.removeEventListener('unhandledrejection', error);
@@ -219,7 +226,7 @@ function App() {
 }
 const empty: Upload = { documents: [], sheets: {}, matches: [] };
 function Desk({ logout }: { logout: () => void }) {
-  const { route, me, allowed, notify, info, steps } = useBank();
+  const { route, me, allowed, notify, info, steps, modules } = useBank();
   const [page, ref] = route,
     [menu, toggle] = useState(false),
     [search, query] = useState(''),
@@ -443,6 +450,7 @@ function Desk({ logout }: { logout: () => void }) {
             {nav('review', 'Review queue', rows.filter(review).length)}
             {allowed('see') && nav('flagged', 'Flagged', rows.filter(flagged).length)}
             {allowed('start') && nav('bulk', 'Bulk upload')}
+            {allowed('start') && allowed('export') && nav('manual', 'Manual sync')}
           </>
         )}
         {(allowed('connect') || allowed('audit')) && <h4>Monitor</h4>}
@@ -455,13 +463,18 @@ function Desk({ logout }: { logout: () => void }) {
             {nav('products', 'Products & checklists')}
             {nav('rules', 'Scorecards & rules')}
             {nav('verify', 'Verification & models')}
+            {allowed('policy') && nav('modules', 'Modules')}
             {nav('team', 'Team & roles')}
             {nav('roles', 'Roles and permissions')}
           </>
         )}
       </nav>
       <main className="work" key={route.join('/')}>
-        {page === 'connector' && allowed('connect') ? (
+        {page === 'modules' && allowed('policy') ? (
+          <ModulesScreen />
+        ) : page === 'manual' && allowed('start') && allowed('export') ? (
+          <Manual />
+        ) : page === 'connector' && allowed('connect') ? (
           <Connector />
         ) : page === 'sync' && (allowed('audit') || allowed('connect')) ? (
           <Sync />

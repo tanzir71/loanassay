@@ -1,4 +1,5 @@
 import pyotp
+
 from server.store import defaults
 
 
@@ -29,7 +30,7 @@ def test_dual_control(bank):
         "/api/team/change", json=dict(kind="invite", target=who["id"], staff=who)
     ).is_success
     assert c.post("/api/team/review/1?accept=true").status_code == 403
-    assert len(c.get("/api/team").json()["users"]) == 6
+    assert len(c.get("/api/team").json()["users"]) == 10
     c = signin(bank, "EMP-10022")
     password = c.post("/api/team/review/1?accept=true").json()["password"]
     assert password
@@ -69,3 +70,26 @@ def test_escalation(bank):
         ).status_code
         == 403
     )
+
+
+def test_role_migration(bank):
+    from server.store import RULES, get, put, transaction
+
+    roles = defaults()
+    assert len(roles) == 9 and len(RULES) == 19
+    assert roles["Maker"]["permissions"]["intake"] == "full"
+    assert roles["Checker"]["permissions"]["signoff"] == "full"
+    for name, permission in (
+        ("Training author", "train_author"),
+        ("Compliance reviewer", "train_approve"),
+        ("Writer", "voice_write"),
+        ("Editor", "voice_approve"),
+    ):
+        assert roles[name]["permissions"][permission] == "full"
+    with transaction() as db:
+        role = roles["Maker"]
+        role["permissions"] = dict(list(role["permissions"].items())[:13])
+        put(db, "roles", {"Maker": role})
+        saved = get(db, "roles")
+        assert saved["Maker"]["permissions"]["intake"] == "none"
+        assert saved["Writer"]["permissions"]["voice_write"] == "full"

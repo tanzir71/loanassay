@@ -6,7 +6,7 @@ import upload from './assets/upload.svg';
 
 export const stepsList = [
   ['workspace', 'Workspace & data residency', 'Admin', ''],
-  ['connector', 'Connect your loan system', 'IT · 15 min', 'connect'],
+  ['connector', 'Choose an intake method', 'IT · 15 min', 'connect'],
   ['products', 'Products & checklists', 'Credit policy · 10 min', 'policy'],
   ['rules', 'CIB scorecard & thresholds', 'Credit policy · 20 min', 'policy'],
   ['verify', 'Verification sources', 'IT · 15 min', 'policy'],
@@ -87,7 +87,7 @@ export function Overview() {
           <section className="panel stack">
             <div className="spread">
               <h2>Step 2 · How should applications reach LoanAssay?</h2>
-              <span className="muted">Pick one now, add the others later</span>
+              <span className="muted">Imports and exports work without a connector</span>
             </div>
             <div className="three">
               {[
@@ -110,14 +110,14 @@ export function Overview() {
                   start ? 'Start now' : 'Hand off',
                 ],
               ].map(([title, body, owner, cta], i) => (
-                <article key={title} className={'soft method ' + (!i ? 'selected' : '')}>
+                <article key={title} className={'soft method ' + (i === 1 ? 'selected' : '')}>
                   <span className="tileIcon">{['♧', '▤', '✎'][i]}</span>
                   <h3>{title}</h3>
                   <p className="grow">{body}</p>
                   <div className="spread">
                     <code>{owner}</code>
                     <Button
-                      variant={i ? 'secondary' : 'primary'}
+                      variant={i === 1 ? 'primary' : 'secondary'}
                       onClick={() =>
                         cta === 'Hand off'
                           ? set(i ? 'new' : 'connector')

@@ -3,12 +3,12 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
-from fastapi.exceptions import RequestValidationError
 
-from . import access, cases, files, imports, setup, sync
-from .store import setup_db, transaction, user, get
+from . import access, cases, files, imports, llm, setup, sync
+from .store import MODULES, get, modules, setup_db, transaction, user
 
 bundle = Path(__file__).resolve().parent.parent / "app-dist"
 
@@ -31,6 +31,7 @@ app.include_router(files.api)
 app.include_router(imports.api)
 app.include_router(setup.api)
 app.include_router(sync.api)
+app.include_router(llm.api)
 
 
 @app.exception_handler(RequestValidationError)
@@ -53,6 +54,11 @@ async def boundary(req: Request, nxt):
             return JSONResponse({"detail": "Open the configured workspace URL"}, 403)
     if int(req.headers.get("content-length", "0")) > 256 * 1024**2:
         return JSONResponse({"detail": "Upload at most 256 MB per batch"}, 413)
+    parts = req.url.path.split("/")
+    if len(parts) >= 3 and parts[1] == "api" and parts[2] in MODULES:
+        with transaction() as db:
+            if not modules(db)[parts[2]]:
+                return JSONResponse({"detail": "Not found"}, 404)
     resp = await nxt(req)
     resp.headers.update(
         {
@@ -73,6 +79,8 @@ def current(req: Request):
         return {
             "me": me,
             "steps": get(db, "steps", ["workspace"]),
+            "modules": modules(db),
+            "generation": llm.settings()["enabled"],
             "shadow": True,
             "sample": get(db, "sample", False),
         }

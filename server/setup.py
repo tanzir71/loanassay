@@ -1,16 +1,34 @@
 """Versioned bank policy and local verification capabilities."""
 
+import importlib.metadata
 import os
 import shutil
-import subprocess
-import importlib.metadata
 import socket
+import subprocess
 from typing import Literal
+
 from fastapi import APIRouter, Request
 from pydantic import Field
+
+from . import llm
 from .cases import Input, unseal
-from .policy import TYPES, CODES, WEIGHTS, DEFAULT_RULES, assess, products
-from .store import now, get, put, require, transaction, user, audit, complete
+from .policy import CODES, DEFAULT_RULES, TYPES, WEIGHTS, assess, products
+from .store import (
+    MODULES,
+    audit,
+    can,
+    complete,
+    decrypted,
+    encode,
+    encrypted,
+    get,
+    modules,
+    now,
+    put,
+    require,
+    transaction,
+    user,
+)
 
 api = APIRouter(prefix="/api/config")
 SOURCES = [
@@ -99,6 +117,8 @@ def settings(req: Request):
     with transaction() as db:
         user(db, req, "policy")
         return dict(
+            modules=modules(db),
+            model=llm.settings(),
             products=products(db),
             rules=get(db, "rules", DEFAULT_RULES),
             corporate=get(db, "corporate", DEFAULT_RULES),
@@ -284,6 +304,7 @@ def probe(req: Request):
         name: importlib.metadata.version(name)
         for name in ("pdfplumber", "zxing-cpp", "pillow", "openpyxl")
     }
+    result["Local model"] = llm.probe()
     result["Tesseract"] = "Unavailable"
     if shutil.which("tesseract"):
         try:
@@ -309,3 +330,101 @@ def probe(req: Request):
         put(db, "health", dict(at=now(), checks=result))
         audit(db, me["id"], "Checked local verification services")
         return result
+
+
+def module_values(db):
+    return {"modules": modules(db)}
+
+
+def validate_settings(key, values):
+    if key == "modules":
+        require(
+            isinstance(values, dict)
+            and values.keys() == MODULES.keys()
+            and all(type(v) is bool for v in values.values()),
+            "Supply all three module switches",
+            422,
+        )
+        return values
+    require(False, "Unknown configuration", 404)
+
+
+@api.get("/modules")
+def list_modules(req: Request):
+    with transaction() as db:
+        user(db, req, "policy")
+        values = module_values(db)
+        return dict(
+            settings=values,
+            versions={key: get(db, "version:" + key, 0) for key in values},
+            model=llm.settings(),
+            pending=[
+                dict(
+                    id=r["id"],
+                    creator=r["creator"],
+                    key=r["target"],
+                    **decrypted(r["body"]),
+                )
+                for r in db.execute(
+                    "SELECT * FROM changes WHERE kind='config' AND state='Pending' ORDER BY id"
+                )
+            ],
+        )
+
+
+@api.post("/modules")
+def set_modules(req: Request, data: dict):
+    return propose_settings(req, "modules", data)
+
+
+def propose_settings(req, key, data):
+    with transaction() as db:
+        me = user(db, req, "policy")
+        values = validate_settings(key, data.get("settings", data))
+        rev = get(db, "version:" + key, 0)
+        require(
+            rev == data.get("version", rev), "Refresh before requesting a change", 409
+        )
+        require(
+            not db.execute(
+                "SELECT 1 FROM changes WHERE kind='config' AND target=? AND state='Pending'",
+                (key,),
+            ).fetchone(),
+            "Another proposal is pending",
+            409,
+        )
+        require(len(encode(values)) <= 500000, "Settings too large", 422)
+        ident = db.execute(
+            "INSERT INTO changes(kind,target,body,creator,created) VALUES('config',?,?,?,?)",
+            (key, encrypted({"settings": values, "version": rev}), me["id"], now()),
+        ).lastrowid
+        audit(db, me["id"], "Requested configuration change · " + key)
+        return {"id": ident}
+
+
+def review_settings(db, me, item, accept):
+    require(can(me, "policy") and can(me, "manage") and me["id"] != item["creator"])
+    key = item["target"]
+    if accept:
+        payload = decrypted(item["body"])
+        new = validate_settings(key, payload["settings"])
+        current = dict(
+            settings=module_values(db)[key], version=get(db, "version:" + key, 0)
+        )
+        published = version(
+            db,
+            me["id"],
+            "workspace",
+            key,
+            current,
+            dict(settings=new, version=payload["version"]),
+        )
+        put(db, key, new)
+        put(db, "version:" + key, published["version"])
+    state = "Approved" if accept else "Declined"
+    db.execute(
+        "UPDATE changes SET state=?,reviewer=? WHERE id=?",
+        (state, me["id"], item["id"]),
+    )
+    audit(db, me["id"], f"{state} {key} requested by {item['creator']}")
+    return {"state": state}

@@ -368,7 +368,7 @@ def queue(req: Request, q: str = ""):
                 "SELECT count(*) FROM jobs WHERE state='Dead letter'"
             ).fetchone()[0],
             "pending": db.execute(
-                "SELECT count(*) FROM jobs WHERE state!='Done'"
+                "SELECT count(*) FROM jobs WHERE kind NOT LIKE 'llm.%' AND state!='Done'"
             ).fetchone()[0],
         }
 

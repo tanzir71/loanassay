@@ -2,11 +2,11 @@
 
 import argparse
 import secrets
+
 import pyotp
-from .access import passwd
-from .store import now, cipher
-from .access import Staff, provision
-from .store import setup_db, audit, transaction, require, put
+
+from .access import Staff, passwd, provision
+from .store import audit, cipher, now, put, require, setup_db, transaction
 
 
 def bootstrap(db, sample=False, admins=None):
@@ -23,6 +23,10 @@ def bootstrap(db, sample=False, admins=None):
             ("EMP-30114", "Arif Chowdhury", "Checker", "*"),
             ("BR-0112-07", "Rakib Uddin", "Branch uploader", "0112"),
             ("AUD-0007", "Shirin Sultana", "Auditor", "*"),
+            ("TRAIN-01", "Nadia Khan", "Training author", "*"),
+            ("COMP-01", "Imran Ahmed", "Compliance reviewer", "*"),
+            ("WRITE-01", "Nusrat Jahan", "Writer", "*"),
+            ("EDIT-01", "Jamil Hasan", "Editor", "*"),
         ]
     credentials = {}
     for staff, name, role, branch, *email in people:
@@ -31,6 +35,13 @@ def bootstrap(db, sample=False, admins=None):
             name=name,
             role=role,
             branch=branch,
+            unit=(
+                "Gulshan"
+                if role in ("Maker", "Writer", "Training author")
+                else "Motijheel"
+            )
+            if sample
+            else "",
             method="Local",
             email=email[0] if email else staff.lower() + "@bank.example",
         )

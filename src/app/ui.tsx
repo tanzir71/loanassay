@@ -24,13 +24,22 @@ export type Staff = {
   role: string;
   email: string;
   mobile?: string;
+  unit?: string;
   branch: string;
   method: string;
   state: string;
   last: number;
 };
 export type Info = { bank: string; location: string; initialized: boolean; sso: boolean; origin: string };
-export type Session = { me: Staff & Role; steps: string[]; sample: boolean; shadow: boolean };
+export type Modules = Record<'intake' | 'training' | 'voice', boolean>;
+export type Session = {
+  modules?: Modules;
+  generation?: boolean;
+  me: Staff & Role;
+  steps: string[];
+  sample: boolean;
+  shadow: boolean;
+};
 export type Workspace = Session & {
   publicDemo?: boolean;
   info: Info;

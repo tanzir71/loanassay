@@ -1,11 +1,12 @@
 """Spreadsheet and document batches use the same application contract as the LOS."""
 
-from fastapi import APIRouter, Request, UploadFile, HTTPException
+from fastapi import APIRouter, HTTPException, Request, UploadFile
 from pydantic import Field, ValidationError
-from .cases import Application, Input, create_case
-from .files import ingest, MB
+
+from .cases import Application, Input, closed, create_case, find, save, summary
+from .files import MB, ingest
 from .policy import PRODUCTS, products
-from .store import audit, now, transaction, require, get, put, digest, user, can
+from .store import audit, can, digest, get, now, put, require, transaction, user
 
 api = APIRouter(prefix="/api")
 FIELDS = set(Application.model_fields) - {"files"}
@@ -154,3 +155,143 @@ def store_mapping(req: Request, data: Mapping):
         put(db, key, {**get(db, key, {}), data.name: data.columns})
         audit(db, me["id"], "Field mapping saved")
         return True
+
+
+# The hand-off file is keyed by both application ID and the local immutable reference.
+# Importing feedback never accepts a score, decision, identity or role from a spreadsheet.
+class Selection(Input):
+    refs: list[str] = Field(min_length=1, max_length=5000)
+
+
+@api.post("/manual/export")
+def manual_export(req: Request, data: Selection):
+    with transaction() as db:
+        me = user(db, req, "export")
+        rows = []
+        for ref in dict.fromkeys(data.refs):
+            c = find(db, ref, me, "export")
+            require(can(me, "see", c))
+            view = summary(c, me)
+            rows.append(
+                dict(
+                    application_id=c["external"],
+                    reference=ref,
+                    revision=c["revision"],
+                    business_name=c["name"],
+                    product=c["product"],
+                    branch_code=c["branch"],
+                    amount=c["amount"],
+                    annual_turnover=c["financial"]["turnover"],
+                    stage=c["stage"],
+                    decision=next(
+                        (
+                            a["state"]
+                            for a in reversed(c["history"])
+                            if a["operation"] == "decision"
+                        ),
+                        "",
+                    ),
+                    authenticity=view.get("auth"),
+                    cib=view.get("worst"),
+                    risk_grade=view.get("grade"),
+                    updated=c["updated"],
+                    reason="",
+                )
+            )
+            audit(db, me["id"], "manual.exported · reconciliation", ref)
+        return rows
+
+
+class Correction(Input):
+    reference: str
+    revision: int
+    application_id: str = ""
+    amount: float = Field(gt=0, le=10**12)
+    annual_turnover: float = Field(ge=0, le=10**15)
+    reason: str = Field(max_length=256, default="")
+
+
+@api.post("/manual/reconcile")
+def reconcile(req: Request, file: UploadFile, commit: bool = False):
+    with transaction() as db:
+        me = user(db, req, "edit")
+    require(
+        file.filename.lower().endswith((".csv", ".xlsx")),
+        "Use the manual sync CSV or Excel file",
+        422,
+    )
+    _, sheets = ingest(file.filename, file.file.read(16 * MB + 1))
+    table = next(iter(sheets.values()), [])
+    require(
+        1 < len(table) <= 5001
+        and len(set(table[0])) == len(table[0])
+        and set(Correction.model_fields) <= set(table[0]),
+        "Use the exported columns and include at least one case",
+        422,
+    )
+    errors = []
+    updates = []
+    seen = set()
+    with transaction() as db:
+        me = user(db, req, "edit")
+        for i, row in enumerate(table[1:], 2):
+            try:
+                record = dict(zip(table[0], row))
+                change = Correction.model_validate(
+                    {k: record.get(k, "") for k in Correction.model_fields}
+                )
+                require(change.reference not in seen, "Duplicate case in file")
+                seen.add(change.reference)
+                c = find(db, change.reference, me, "edit")
+                require(can(me, "export", c))
+                require(
+                    c["external"] == change.application_id
+                    and c["revision"] == change.revision,
+                    "ID or revision changed. Export again.",
+                )
+                if (
+                    c["amount"] == change.amount
+                    and c["financial"]["turnover"] == change.annual_turnover
+                ):
+                    continue
+                require(c["stage"] not in closed, "Decided case")
+                require(
+                    c["policy"]["minimum"] <= change.amount <= c["policy"]["maximum"],
+                    "Outside product limits",
+                )
+                require(len(change.reason.strip()) >= 3, "Give a reason for the change")
+                updates.append((c, change))
+            except ValidationError as exc:
+                errors.append([i, "Check " + str(exc.errors()[0]["loc"][-1])])
+            except HTTPException as exc:
+                errors.append([i, exc.detail])
+        preview = [
+            dict(
+                ref=c["ref"],
+                before=[c["amount"], c["financial"]["turnover"]],
+                after=[x.amount, x.annual_turnover],
+                reason=x.reason,
+            )
+            for c, x in updates
+        ]
+        if commit and not errors:
+            for c, x in updates:
+                c["amount"] = x.amount
+                c["financial"]["turnover"] = x.annual_turnover
+                c["stage"] = "Under review"
+                c["recommendation"] = None
+                c.pop("sampleScores", None)
+                c["reviews"] = {}
+                c["history"].append(
+                    dict(
+                        operation="manual",
+                        by=me["id"],
+                        at=now(),
+                        reason=x.reason,
+                        state="Reconciled",
+                    )
+                )
+                save(db, c, me["id"], "manual.reconciled · amount and turnover")
+        return dict(
+            changes=preview, errors=errors, committed=bool(commit and not errors)
+        )

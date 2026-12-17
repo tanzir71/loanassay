@@ -1,16 +1,17 @@
 """Run after npm run build:app. Creates a disposable server and uses Chromium."""
 
-from contextlib import contextmanager
-from pathlib import Path
 import os
 import socket
 import subprocess
 import sys
 import tempfile
 import time
+from contextlib import contextmanager
+from pathlib import Path
 from urllib.request import urlopen
-from playwright.sync_api import sync_playwright
+
 import pyotp
+from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -128,7 +129,42 @@ def main():
         click(page, "Check 1 row")
         click(page, "Create 1 case")
         page.get_by_text("Sample Foods", exact=True).wait_for()
+        import csv
+        import io
+
+        page.locator(".queue tbody tr").filter(has_text="Sample Foods").locator(
+            "input"
+        ).first.check()
+        with page.expect_download() as dl:
+            click(page, "Export 1")
+        records = list(
+            csv.DictReader(io.StringIO(dl.value.path().read_text(encoding="utf-8-sig")))
+        )
+        assert len(records) == 1 and records[0]["application_id"] == "QA1"
+        records[0].update(amount=860000, reason="Sample manual adjustment")
+        fp = io.StringIO()
+        writer = csv.DictWriter(fp, fieldnames=records[0])
+        writer.writeheader()
+        writer.writerows(records)
+        click(page, "Manual sync")
+        page.locator("input[name=file]").set_input_files(
+            dict(name="sync.csv", mimeType="text/csv", buffer=fp.getvalue().encode())
+        )
+        click(page, "Check returned file")
+        click(page, "Apply 1 change")
+        page.get_by_text("Sample Foods", exact=True).wait_for()
         admin = enter("EMP-10021")
+        click(admin, "Modules")
+        admin.get_by_role("switch", name="Policy training").check()
+        admin.get_by_role("switch", name="Brand voice").check()
+        click(admin, "Request second approval")
+        admin.get_by_text(
+            "Waiting for a different administrator.", exact=True
+        ).wait_for()
+        second = enter("EMP-10022")
+        click(second, "Modules")
+        click(second, "Approve settings")
+        second.get_by_text("Current settings · v1", exact=True).wait_for()
         click(admin, "Connectors")
         admin.get_by_role("button", name="Sample", exact=False).first.click()
         click(admin, "Continue")

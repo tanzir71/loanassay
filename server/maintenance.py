@@ -2,10 +2,20 @@
 
 import argparse
 import sqlite3
-import zipfile
 import tempfile
+import zipfile
 from pathlib import Path
-from .store import audit, directory, digest, encode, now, require, transaction
+
+from .store import (
+    audit,
+    decrypted,
+    digest,
+    directory,
+    encode,
+    now,
+    require,
+    transaction,
+)
 
 
 def verify_log(db):
@@ -19,6 +29,23 @@ def verify_log(db):
         )
         previous = row["hash"]
     return previous
+
+
+def verify_modules(db):
+    require(
+        db.execute("PRAGMA quick_check").fetchone()[0] == "ok",
+        "Database check failed",
+        409,
+    )
+    for table in ("intake", "policies", "quizzes", "attempts", "drafts"):
+        for row in db.execute("SELECT data FROM " + table):
+            decrypted(row[0])
+    for row in db.execute("SELECT id FROM uploads WHERE ref IS NOT NULL"):
+        require(
+            (directory() / "files" / row[0]).is_file(),
+            "Missing attachment " + row[0],
+            409,
+        )
 
 
 def expire(db):
@@ -43,11 +70,15 @@ def backup(destination):
         target = sqlite3.connect(path)
         try:
             source.backup(target)
+            # Archive one self-contained file, including all redactions even for a WAL source.
+            target.execute("PRAGMA journal_mode=DELETE")
             target.execute("DELETE FROM sessions")
             target.execute("DELETE FROM saml")
             target.execute("DELETE FROM grants")
+            target.execute("DELETE FROM jobs WHERE kind LIKE 'llm.%'")
             target.execute("DELETE FROM uploads WHERE ref IS NULL")
             target.commit()
+            verify_modules(target)
             with zipfile.ZipFile(
                 destination, "x", compression=zipfile.ZIP_DEFLATED
             ) as archive:
@@ -74,4 +105,6 @@ if __name__ == "__main__":
         print("Snapshot saved. Secure it and separately retain the workspace key.")
     else:
         with transaction() as db:
+            if args.action == "audit":
+                verify_modules(db)
             print(verify_log(db) if args.action == "audit" else expire(db))

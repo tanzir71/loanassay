@@ -460,7 +460,7 @@ function Graphs({ rows }: { rows: Loan[] }) {
   );
 }
 export function Queue() {
-  const { allowed, me, route, sample, steps } = useBank(),
+  const { allowed, me, route, sample, steps, publicDemo, notify } = useBank(),
     { items, products, customize, search, query, lastPull, dead, system, reload } = useDesk(),
     { own, forScope } = useLayout();
   const [product, productFilter] = useState(''),
@@ -486,7 +486,23 @@ export function Queue() {
     view = groups[key] || rows;
   const scores = allowed('see'),
     layout = forScope(own);
-  const exportRows = () =>
+  const exportRows = async () => {
+    if (!publicDemo) {
+      const refs = view
+        .filter(
+          (r) =>
+            (me.permissions.export === 'full' || r.maker === me.id) &&
+            (!selected.length || selected.includes(r.ref)),
+        )
+        .map((r) => r.ref);
+      if (!refs.length) return notify('Select exportable cases in this view.');
+      const rows = await api<Record<string, string | number | null>[]>('manual/export', { refs });
+      csv('loanassay-sync.csv', [
+        Object.keys(rows[0]),
+        ...rows.map((r) => Object.values(r).map((v) => v ?? '')),
+      ]);
+      return;
+    }
     csv('cases.csv', [
       [
         'Reference',
@@ -519,6 +535,7 @@ export function Queue() {
           r.grade ?? '',
         ]),
     ]);
+  };
   return (
     <>
       <Header

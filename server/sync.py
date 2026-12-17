@@ -433,7 +433,7 @@ def monitor(req: Request):
         require(can(me, "connect") or can(me, "audit") or me["base"] == "Maker")
         config = read(db)
         jobs = []
-        for r in db.execute("SELECT * FROM jobs ORDER BY id DESC LIMIT 500"):
+        for r in db.execute("SELECT * FROM jobs WHERE kind NOT LIKE 'llm.%' ORDER BY id DESC LIMIT 500"):
             if r["ref"] and not can(me, "connect"):
                 c = unseal(
                     db.execute(

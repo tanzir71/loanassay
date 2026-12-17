@@ -22,11 +22,22 @@ type Change = { id: number; kind: string; target: string; creator: string; body:
 type Directory = {
   users: Staff[];
   roles: Record<string, Role>;
+  templates: Record<string, Role>;
   rules: Record<string, string>;
   previous: Record<string, Role>;
   changes: Change[];
 };
-const baseRoles = ['Branch uploader', 'Maker', 'Checker', 'Auditor', 'Admin'];
+const baseRoles = [
+  'Branch uploader',
+  'Maker',
+  'Checker',
+  'Auditor',
+  'Admin',
+  'Training author',
+  'Compliance reviewer',
+  'Writer',
+  'Editor',
+];
 const marker = (name: string) => <i className="dot" style={{ background: colour(name) }} />;
 const descriptions: Record<string, string> = {
   Admin: 'Setup, users, connectors',
@@ -34,6 +45,10 @@ const descriptions: Record<string, string> = {
   Checker: 'Approves up to a limit',
   'Branch uploader': 'Files for own branch',
   Auditor: 'Read-only review',
+  'Training author': 'Writes quizzes and assigns training',
+  'Compliance reviewer': 'Reviews quizzes and completion',
+  Writer: 'Drafts and checks copy',
+  Editor: 'Reviews and exports approved copy',
 };
 export function Team() {
   const [directory, showDirectory] = useState(false);
@@ -98,8 +113,8 @@ export function Team() {
             <Button
               onClick={() =>
                 csv('staff.csv', [
-                  ['Name', 'Staff ID', 'Role', 'Branch', 'Sign-in', 'Status'],
-                  ...users.map((u) => [u.name, u.id, u.role, u.branch, u.method, u.state]),
+                  ['Name', 'Staff ID', 'Role', 'Branch', 'Unit', 'Sign-in', 'Status'],
+                  ...users.map((u) => [u.name, u.id, u.role, u.branch, u.unit || '', u.method, u.state]),
                 ])
               }
             >
@@ -141,7 +156,7 @@ export function Team() {
                 {c.body.staff && (
                   <p>
                     {c.body.staff.name} · {c.body.staff.email} · {c.body.staff.role} · {c.body.staff.branch} ·{' '}
-                    {c.body.staff.method}
+                    {c.body.staff.unit} · {c.body.staff.method}
                   </p>
                 )}
                 {c.kind === 'role' && (
@@ -272,7 +287,7 @@ export function Team() {
                 <div key={base} className="stack">
                   {keys.map((k) => {
                     const levels: Access[] = ['none', 'scoped', 'full'];
-                    const max = roles[base].permissions[k];
+                    const max = data.templates[base].permissions[k];
                     return max === 'none' ? null : (
                       <label key={k} className="spread">
                         {rules[k]}
@@ -285,7 +300,7 @@ export function Team() {
                     );
                   })}
                   {keys
-                    .filter((k) => roles[base].permissions[k] === 'none')
+                    .filter((k) => data.templates[base].permissions[k] === 'none')
                     .map((k) => (
                       <input key={k} type="hidden" name={k} value="none" />
                     ))}
@@ -417,6 +432,9 @@ export function Team() {
                 <Field label="Branch codes · comma separated or * for all">
                   <input name="branch" required placeholder="0207" defaultValue={edit?.branch} />
                 </Field>
+                <Field label="Unit (optional)">
+                  <input name="unit" maxLength={100} defaultValue={edit?.unit} />
+                </Field>
                 <div className="row wrap">
                   {['SSO', 'Local'].map((m) => (
                     <Button
@@ -470,7 +488,7 @@ function DirectorySync({ close, done }: { close: () => void; done: () => void })
         Choose a directory export in CSV or Excel. New SSO users and role or branch changes require a second
         administrator. Missing users stay unchanged.
       </p>
-      <Button onClick={() => csv('directory.csv', [['id', 'name', 'email', 'role', 'branch']])}>
+      <Button onClick={() => csv('directory.csv', [['id', 'name', 'email', 'role', 'branch', 'unit']])}>
         Download directory template
       </Button>
       <Form
@@ -491,7 +509,7 @@ function DirectorySync({ close, done }: { close: () => void; done: () => void })
               <div key={staff.id} className="spread">
                 {kind} · {staff.id} · {staff.name}
                 <code>
-                  {staff.role} · {staff.branch}
+                  {staff.role} · {staff.branch} · {staff.unit}
                 </code>
               </div>
             ))}

@@ -103,6 +103,7 @@ export const decisionWords: Record<string, string> = {
   label: 'Document relabelled',
   review: 'Signal reviewed',
   financial: 'Financial inputs updated',
+  manual: 'Manual sync',
   cib: 'CIB report updated',
 };
 export const financialNames: Record<string, string> = {

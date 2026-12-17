@@ -51,15 +51,44 @@ RULES = {
     "policy": "Scorecards, rules and models",
     "manage": "Users and roles",
     "audit": "Audit log",
+    "intake": "Run document intake batches",
+    "signoff": "Sign off extracted fields",
+    "train_author": "Write and generate quizzes",
+    "train_approve": "Approve quizzes",
+    "voice_write": "Write and check drafts",
+    "voice_approve": "Approve copy for export",
 }
 LEVELS = ["none", "scoped", "full"]
 BUILTINS = {
-    "Branch uploader": "1001000000000",
-    "Maker": "2222200100001",
-    "Checker": "2202012210002",
-    "Auditor": "0200000220002",
-    "Admin": "0000000002222",
+    "Branch uploader": "1001000000000100000",
+    "Maker": "2222200100001200000",
+    "Checker": "2202012210002220000",
+    "Auditor": "0200000220002000000",
+    "Admin": "0000000002222000000",
+    "Training author": "0000000000000002000",
+    "Compliance reviewer": "0000000000002000200",
+    "Writer": "0000000000000000020",
+    "Editor": "0000000000000000002",
 }
+
+MODULES = {"intake": True, "training": False, "voice": False}
+
+
+def modules(db):
+    return {**MODULES, **get(db, "modules", {})}
+
+
+def module_user(db, req, module, action=None):
+    require(modules(db)[module], "Module unavailable", 404)
+    return user(db, req, action)
+
+
+def encrypted(value):
+    return cipher().encrypt(encode(value).encode()).decode()
+
+
+def decrypted(value):
+    return json.loads(cipher().decrypt(value))
 
 
 def defaults():
@@ -107,9 +136,19 @@ def setup_db():
         CREATE TABLE IF NOT EXISTS saml(id TEXT PRIMARY KEY, request_id TEXT, until INTEGER);
         CREATE TABLE IF NOT EXISTS jobs(id INTEGER PRIMARY KEY, at INTEGER, ref TEXT, kind TEXT,
           state TEXT, tries INTEGER DEFAULT 0, detail TEXT);
+        CREATE TABLE IF NOT EXISTS intake(id TEXT PRIMARY KEY, at INTEGER, owner TEXT, kind TEXT, status TEXT, data TEXT);
+        CREATE TABLE IF NOT EXISTS policies(id TEXT PRIMARY KEY, title TEXT, version INTEGER, sha TEXT, data TEXT);
+        CREATE TABLE IF NOT EXISTS quizzes(id TEXT PRIMARY KEY, policy_id TEXT, version INTEGER, status TEXT, data TEXT);
+        CREATE TABLE IF NOT EXISTS assignments(id TEXT PRIMARY KEY, quiz_id TEXT, target TEXT, due INTEGER);
+        CREATE TABLE IF NOT EXISTS attempts(id TEXT PRIMARY KEY, quiz_id TEXT, staff TEXT, at INTEGER, data TEXT);
+        CREATE TABLE IF NOT EXISTS certificates(id TEXT PRIMARY KEY, attempt_id TEXT, staff TEXT, quiz_id TEXT, issued INTEGER, valid_to INTEGER, code TEXT UNIQUE);
+        CREATE TABLE IF NOT EXISTS drafts(id TEXT PRIMARY KEY, at INTEGER, owner TEXT, guide TEXT, status TEXT, data TEXT);
+        CREATE TABLE IF NOT EXISTS training_notices(id INTEGER PRIMARY KEY, staff TEXT, assignment TEXT, at INTEGER);
         CREATE TRIGGER IF NOT EXISTS audit_del BEFORE DELETE ON audit BEGIN SELECT RAISE(ABORT,'append only'); END;
         CREATE TRIGGER IF NOT EXISTS audit_update BEFORE UPDATE ON audit BEGIN SELECT RAISE(ABORT,'append only'); END;
         """)
+        if "unit" not in {r[1] for r in db.execute("PRAGMA table_info(users)")}:
+            db.execute("ALTER TABLE users ADD COLUMN unit TEXT NOT NULL DEFAULT ''")
 
 
 @contextmanager
@@ -126,7 +165,16 @@ def transaction():
 
 def get(db, key, fallback=None):
     row = db.execute("SELECT data FROM config WHERE key=?", (key,)).fetchone()
-    return json.loads(row[0]) if row else fallback
+    if not row:
+        return fallback
+    data = json.loads(row[0])
+    if key in ("roles", "previousRoles"):
+        for role in data.values():
+            for rule in RULES:
+                role["permissions"].setdefault(rule, "none")
+        if key == "roles":
+            return {**defaults(), **data}
+    return data
 
 
 def put(db, key, value):
@@ -145,7 +193,17 @@ def audit(db, actor, event, ref=None):
 def public_user(row):
     result = {
         k: row[k]
-        for k in ("id", "name", "role", "email", "branch", "state", "last", "method")
+        for k in (
+            "id",
+            "name",
+            "role",
+            "email",
+            "branch",
+            "unit",
+            "state",
+            "last",
+            "method",
+        )
     }
     if row["locked"] > now() or (row["last"] and row["last"] < now() - 60 * 86400):
         result["state"] = "Locked"

@@ -19,12 +19,15 @@ Docker Compose serves the workspace on the loopback interface. Build the image a
 ```sh
 cp .env.example .env
 docker compose up -d --build
+docker compose exec workspace python -m server.doctor
 docker compose exec workspace python -m server.init --sample
 ```
 
 On Windows PowerShell, use `Copy-Item .env.example .env` for the first line. Preserve an existing `.env`.
 
 Open [LoanAssay](http://127.0.0.1:8090/) and sign in with the random invitation printed for Maker `EMP-20417`. Scan the QR code in an authenticator, choose a new password and enter the current code. Click **Load sample cases**, then open **LN-26-0381**. The queue, CIB history, flags and score breakdown contain fictional training data. Use a separate browser profile to sign in as Checker `EMP-30114` or one of the administrators. Each local account has a separate authenticator. Invitations expire in 24 hours.
+
+**Start without connectors.** The doctor command creates and removes a separate temporary database, tests the CSV and JSON workflows with three fictional cases, rejects duplicates and stale revisions, then checks a restored backup. It leaves your workspace untouched. Sign in as Maker and open **Manual sync** to download the template, import cases and reconcile the returned queue file. Neither a model service nor an upstream system is required.
 
 [The operator guide](OPERATIONS.md) covers new bank installations, recovery, import formats, connector configuration, policy settings, limitations and tests. This build is for evaluation with synthetic data. Outbound decisions are held in shadow mode.
 

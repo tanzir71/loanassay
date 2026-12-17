@@ -11,7 +11,7 @@ import pyotp
 import qrcode
 from fastapi import APIRouter, Request, Response, UploadFile
 from fastapi.responses import RedirectResponse
-from pydantic import BaseModel, Field, ConfigDict, ValidationError
+from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from .store import (
     BUILTINS,
@@ -23,6 +23,7 @@ from .store import (
     defaults,
     digest,
     get,
+    modules,
     now,
     public_user,
     put,
@@ -63,6 +64,7 @@ class Staff(BaseModel):
     email: str = Field(pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$", max_length=180)
     branch: str = Field(pattern=r"^(\*|[\w-]+(,[\w-]+)*)$", max_length=200)
     role: str
+    unit: str = Field(default="", max_length=100)
     mobile: str = Field(default="", max_length=30)
     method: str = Field(pattern="^(SSO|Local)$")
 
@@ -70,8 +72,8 @@ class Staff(BaseModel):
 def provision(db, staff):
     temp = secrets.token_urlsafe(16) if staff.method == "Local" else None
     db.execute(
-        """INSERT INTO users(id,name,email,mobile,role,branch,method,state,hash,secret,expires)
-                VALUES(?,?,?,?,?,?,?,?,?,?,?)""",
+        """INSERT INTO users(id,name,email,mobile,role,branch,method,state,hash,secret,expires,unit)
+                VALUES(?,?,?,?,?,?,?,?,?,?,?,?)""",
         (
             staff.id,
             staff.name,
@@ -84,6 +86,7 @@ def provision(db, staff):
             passwd(temp) if temp else None,
             cipher().encrypt(pyotp.random_base32().encode()) if temp else None,
             now() + 86400 if temp else None,
+            staff.unit,
         ),
     )
     return temp
@@ -122,6 +125,7 @@ def info():
     with transaction() as db:
         return {
             **config(),
+            "modules": modules(db),
             "initialized": bool(db.execute("SELECT 1 FROM users").fetchone()),
         }
 
@@ -309,12 +313,13 @@ def team(req: Request):
         return {
             "users": [public_user(u) for u in db.execute("SELECT * FROM users")],
             "roles": get(db, "roles", defaults()),
+            "templates": defaults(),
             "previous": get(db, "previousRoles", {}),
             "rules": RULES,
             "changes": [
                 {**dict(c), "body": json.loads(c["body"])}
                 for c in db.execute(
-                    "SELECT * FROM changes WHERE state='Pending' ORDER BY id DESC"
+                    "SELECT * FROM changes WHERE state='Pending' AND kind!='config' ORDER BY id DESC"
                 )
             ],
         }
@@ -425,6 +430,10 @@ def review(req: Request, change_id: int, accept: bool):
         ).fetchone()
         require(item, "Change no longer pending", 409)
         require(me["id"] != item["creator"], "Another admin must review this change")
+        if item["kind"] == "config":
+            from .setup import review_settings
+
+            return review_settings(db, me, item, accept)
         data = Change.model_validate_json(item["body"])
         target = data.target
         temp = None
@@ -441,8 +450,8 @@ def review(req: Request, change_id: int, accept: bool):
                 put(db, "roles", roles)
             elif data.kind == "access":
                 db.execute(
-                    "UPDATE users SET role=?,branch=? WHERE id=?",
-                    (data.staff.role, data.staff.branch, target),
+                    "UPDATE users SET role=?,branch=?,unit=? WHERE id=?",
+                    (data.staff.role, data.staff.branch, data.staff.unit, target),
                 )
             elif data.kind == "reset":
                 temp = secrets.token_urlsafe(16)
@@ -489,7 +498,7 @@ def review(req: Request, change_id: int, accept: bool):
 
 @api.post("/team/directory")
 def directory_sync(req: Request, file: UploadFile, commit: bool = False):
-    from .files import ingest, MB
+    from .files import MB, ingest
 
     with transaction() as db:
         user(db, req, "manage")
@@ -501,7 +510,12 @@ def directory_sync(req: Request, file: UploadFile, commit: bool = False):
     _, sheets = ingest(file.filename, file.file.read(16 * MB + 1))
     rows = next(iter(sheets.values()), [])
     require(
-        1 < len(rows) <= 201 and rows[0] == ["id", "name", "email", "role", "branch"],
+        1 < len(rows) <= 201
+        and rows[0]
+        in (
+            ["id", "name", "email", "role", "branch"],
+            ["id", "name", "email", "role", "branch", "unit"],
+        ),
         "Use the directory template with 1–200 rows",
         422,
     )
@@ -524,6 +538,8 @@ def directory_sync(req: Request, file: UploadFile, commit: bool = False):
                 "SELECT * FROM users WHERE id=?", (staff.id,)
             ).fetchone()
             if existing:
+                if "unit" not in rows[0]:
+                    staff.unit = existing["unit"]
                 require(
                     existing["method"] == "SSO"
                     and existing["email"].lower() == staff.email.lower(),
@@ -533,6 +549,7 @@ def directory_sync(req: Request, file: UploadFile, commit: bool = False):
                 if (
                     existing["role"] == staff.role
                     and existing["branch"] == staff.branch
+                    and existing["unit"] == staff.unit
                 ):
                     continue
             data = Change(

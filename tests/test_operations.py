@@ -1,9 +1,11 @@
-import zipfile
-import pytest
 import sqlite3
+import zipfile
+
+import pytest
 from test_access import signin
-from server.store import transaction, now
-from server.maintenance import verify_log, backup, expire
+
+from server.maintenance import backup, expire, verify_log
+from server.store import now, transaction
 
 
 def test_directory_sync(bank, tmp_path):
@@ -34,6 +36,12 @@ def test_directory_sync(bank, tmp_path):
     backup(tmp_path / "snapshot.zip")
     with zipfile.ZipFile(tmp_path / "snapshot.zip") as z:
         assert z.namelist() == ["workspace.sqlite"]
+        with sqlite3.connect(
+            z.extract("workspace.sqlite", tmp_path / "restored")
+        ) as snapshot:
+            assert not snapshot.execute("SELECT * FROM sessions").fetchone()
+            snapshot.row_factory = sqlite3.Row
+            assert verify_log(snapshot)
 
 
 def test_referral_and_shadow_export(bank):

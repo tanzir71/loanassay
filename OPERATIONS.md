@@ -8,7 +8,7 @@ Use synthetic material for evaluation. This implementation does not include a ba
 
 ## Start a workspace
 
-Follow [the training instructions](README.md#try-the-docker-installation) to see the six fictional staff accounts. Start a separate Compose project and data volume for a bank evaluation. On a fresh installation, set `PUBLIC_URL` to the exact external origin and supply the two real initial administrator identities in the terminal.
+Follow [the training instructions](README.md#try-the-docker-installation) to see the ten fictional staff accounts. Start a separate Compose project and data volume for a bank evaluation. On a fresh installation, set `PUBLIC_URL` to the exact external origin and supply the two real initial administrator identities in the terminal.
 
 ```sh
 docker compose up -d --build
@@ -19,14 +19,30 @@ The initializer refuses to replace existing accounts. Supply each temporary pass
 
 The default address is [127.0.0.1 on port 8090](http://127.0.0.1:8090/). For other devices, put an approved TLS reverse proxy in front of this address. Restrict access at the network edge, limit body size and rate, and suppress request URLs containing search parameters in logs. Serve the workspace at the origin root. Run a single application worker. The local scheduler is designed for one instance. `docker compose down` stops the service while retaining the named volume. Keep the key with the installation and retain a separate protected recovery copy.
 
+## Work without a connector
+
+Run `docker compose exec workspace python -m server.doctor` after building. It opens an isolated test workspace inside the container with synthetic records and runs the real authenticated API in process. Expect PASS for import, duplicates, reconciliation, export and recovery. It does not validate a production volume, external scanner, proxy or identity provider. Never share the printed invitation codes or copy an installation key to a chat.
+
+1. Leave **Connectors** unconfigured or use Manual. If a pull fails, keep the upstream application IDs. Continue through **Manual sync → Get template** as a Maker. Retain leading zeros and choose a unique external ID for every row.
+2. Use **Bulk upload** to map and validate CSV or XLSX, or import application folders. Fix flagged rows before committing. Repeated application IDs are rejected. Verify the imported count against your register.
+3. Select cases in **Cases** and choose **Export**. Without a selection this downloads the permitted filtered view. Keep the file in approved storage. Download the JSON review report from each case for supporting details. Manually record decisions in the source system. No outbound write is sent.
+4. Update only `amount` and `annual_turnover` in the returned CSV or XLSX and enter a `reason` on each changed row. Keep `application_id`, `reference` and `revision` unchanged. Use **Manual sync → Check returned file** to preview. Fix errors or re-export stale cases. Applying the changes rechecks every row, saves all or none, clears affected recommendations and sends changed files back to review. Final decisions remain locked. Other fields and scores cannot be set through this file.
+5. Reconcile counts, IDs, amounts and the audit trail before resuming a pull. Keep the bank register as the source of record. If an incoming ID already exists, investigate the difference through review. Automated pulls skip existing IDs.
+
+## Modules and optional draft generation
+
+Fresh installations enable document intake. Two administrators must agree to activate training or voice through **Setup → Modules**. One requests a change, a different one approves it. Existing saved role definitions retain their permissions. Review access explicitly when upgrading. Training installs include TRAIN-01, COMP-01, WRITE-01 and EDIT-01 as separate synthetic accounts. Staff may have a unit for reporting.
+
+Manual editing works with no model. Optionally set `LLM_URL` to a bank-operated OpenAI-compatible chat completions URL including the path, and `LLM_MODEL` to its model name. The default timeout is 60 seconds and output limit is 1200 tokens. Use a host reachable from the container. Recreate the service and check **Modules → Check model**. Keep `LLM_ALLOW_PUBLIC` off. Turning it on permits external transmission of prompt content. Check your deployment and egress rules before enabling any model. Model job payloads are encrypted. Audit entries use hashes and the model name. Backups omit transient generation jobs.
+
 ## Walk through the screens
 
 1. In **Overview**, review the six setup steps. A handoff copies a link that requires the appropriate permissions. No email is sent.
-2. In **Connectors**, choose **Sample**. Continue to mapping and run the test pull. The test validates three applications without creating cases. Save and choose **Pull now** to import them in training. A repeat pull skips matching application IDs. **Sync** records outcomes and held decisions.
+2. Optionally, in **Connectors**, choose **Sample**. Continue to mapping and run the test pull. The test validates three applications without creating cases. Save and choose **Pull now** to import them in training. A repeat pull skips matching application IDs. **Sync** records outcomes and held decisions.
 3. In **Products & checklists**, review amount limits, document types, conditions, age and issuer checks. Export a template before importing an edited CSV or Excel file. Published changes apply to new cases. Product names starting with `Corporate` select the corporate profile.
 4. In **Scorecards & rules**, set group weights totalling 100, point ranges, age limits, classification rules and the authenticity referral threshold. The back-test compares rule outcomes to the last 20 available decided cases in the profile. This comparison measures agreement with human decisions. It cannot predict repayment. Version history links download previous settings.
 5. In **Verification & models**, run the health check. Tesseract, PDF text reading, QR detection and deterministic extraction run locally. Record manual issuer results under **Documents**. The template registry checks an expected text marker when an issuer is found in the first 30,000 characters of a bank statement and the bank records at least five genuine examples. QR detection alone cannot authenticate an issuer.
-6. In **Team & roles**, invite staff and have another admin review. **Sync from directory** imports an SSO directory export with headers `id,name,email,role,branch`. Preview the changes and request approval. Missing users stay unchanged. Use comma-separated branch codes in a quoted CSV cell, or `*` for all branches where permitted.
+6. In **Team & roles**, invite staff and have another admin review. **Sync from directory** imports an SSO directory export with headers `id,name,email,role,branch` and an optional sixth `unit` column. Preview the changes and request approval. Missing users stay unchanged. Use comma-separated branch codes in a quoted CSV cell, or `*` for all branches where permitted.
 7. Open **Cases** as a maker. Drag files onto the queue or a case, check extracted fields and confirm the destination. The applicant link accepts one file or ZIP, expires after 24 hours and requires a reachable workspace address. Share it privately through an approved channel. The application never sends a message.
 8. Review signals, financial amounts, each party’s report and any manual ICRRS grade. Reviewers enter the grade from a separate bank assessment. Application edits invalidate prior recommendations. A separate checker can return, escalate, approve or reject within the configured limits. **Export review** produces a manual JSON package with the available policy, evidence hashes, outcomes and mapped fields. The audit tab shows the staff and event trail.
 
@@ -46,6 +62,9 @@ Set these in the operator-controlled `.env` and recreate the service with `docke
 | `BANK_NAME`, `SITE_NAME`, `PUBLIC_URL` | Bank identity, data centre and exact browser origin |
 | `SAML_IDP_URL`, `SAML_IDP_ENTITY`, `SAML_IDP_CERT` | Bank IdP over HTTPS. SP entity is the workspace origin, ACS is `/api/sso/acs`. Require signed responses and assertions with an approved work email as NameID. |
 | `SAML_GROUP_ATTRIBUTE`, `SAML_ROLE_GROUPS` | Optional group attribute and a JSON object mapping each role to an exact directory group |
+| `LLM_URL`, `LLM_MODEL` | Optional internal chat completions endpoint and model. Leave both unset for manual operation. |
+| `LLM_TIMEOUT`, `LLM_MAX_TOKENS` | Seconds per request and maximum output tokens, default 60 and 1200. |
+| `LLM_ALLOW_PUBLIC` | Default 0. Setting 1 permits public addresses and displays a warning. |
 | `LOS_SYSTEM` | One of `REST`, `Salesforce`, `Dataverse`, `Twenty` or `SFTP`. The wizard must select the same system. Manual and CSV modes need no credentials. |
 | `LOS_URL`, `LOS_LIST_PATH` | Fixed HTTPS endpoint returning an application list or bounded JSON envelope. Default collection paths are `applications`, `records`, `value` and `data.opportunities` respectively. Use dot-separated nested paths. Provide a bounded feed of at most 16 MiB and 5,000 records without pagination. |
 | `LOS_TOKEN` or `LOS_TOKEN_URL`, `LOS_CLIENT_ID`, `LOS_CLIENT_SECRET`, optional `LOS_SCOPE` | Read-only bearer token or HTTPS OAuth client credentials. `LOS_CA` can point to the approved CA bundle. |
