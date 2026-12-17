@@ -1,3 +1,4 @@
+import { documentDemo, resetDocuments } from './documents';
 // Only included in the Pages build. There is deliberately no server fallback.
 import { type Document, type Queue, type Upload, open } from '../app/model';
 import { type Action, type Detail, decisionWords } from '../app/caseData';
@@ -41,6 +42,7 @@ function initial() {
 }
 export let store = initial();
 export const reset = () => {
+  resetDocuments();
   store = initial();
 };
 export const clear = () => {
@@ -254,6 +256,8 @@ function handle(path: string, body?: unknown) {
   const [root, ref, operation] = route.split('/');
   const params = new URLSearchParams(query);
   switch (root) {
+    case 'intake':
+      return documentDemo(ref, operation, body, store.role === 'Maker' ? maker : checker);
     case 'sync':
       return { items: store.jobs, system: 'Sample', last: store.lastPull, failures: 0, interval: 0 };
     case 'pull':

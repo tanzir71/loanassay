@@ -63,6 +63,7 @@ export type Detail = Omit<Loan, 'requests'> & {
   recommendation: Action | null;
   history: Action[];
   requests: Action[];
+  packs?: import('./model').Pack[];
   documents: Document[];
   flags: Flag[];
   parties: Party[];

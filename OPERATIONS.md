@@ -35,6 +35,18 @@ Fresh installations enable document intake. Two administrators must agree to act
 
 Manual editing works with no model. Optionally set `LLM_URL` to a bank-operated OpenAI-compatible chat completions URL including the path, and `LLM_MODEL` to its model name. The default timeout is 60 seconds and output limit is 1200 tokens. Use a host reachable from the container. Recreate the service and check **Modules → Check model**. Keep `LLM_ALLOW_PUBLIC` off. Turning it on permits external transmission of prompt content. Check your deployment and egress rules before enabling any model. Model job payloads are encrypted. Audit entries use hashes and the model name. Backups omit transient generation jobs.
 
+## Document intake
+
+Enable **Document intake** through Modules. Open **Work → Document intake** as Maker. Upload up to 100 PDF or image files. Choose a kind if detection is ambiguous. Each detected kind creates a batch. **Try the sample** loads three invoices and a contract. The first invoice shows 12,900 against line items totalling 12,400. Check the source, change the total to 12400 and give a reason. Confirm all three sample BINs against the example register shown in the panel. A named checker who neither uploaded nor edited the batch signs it. Select signed batches for CSV or JSON export. Originals, detected values, source boxes, checks, corrections and reasons are retained locally in encrypted payloads. Signed records are locked.
+
+In **Document kinds**, download the settings template. Edit the JSON locally or on screen and request approval. Each field needs an anchor or a regular expression with the desired value in its first capturing group. The default line-item pattern expects Item or Line and a trailing amount. Configure statement-specific patterns, ID formats and the confidence threshold before use. Scans need Tesseract. A field without a reliable source or an external register check needs a human. The application does not query a live register.
+
+### Rosid branch intake
+
+From a Rosid bank bundle, share the intake pack ZIP over an approved channel. Keep the file name in the form `APPLICATION-ID-intake-pack.zip` for bulk matching. As signed-in staff use the normal loan drop zone for a new or existing file, or **Bulk upload** for batches. Provide missing application fields manually or map a sheet by application ID. Attach all pages together. Applicant upload links refuse packs.
+
+LoanAssay checks the v1 manifest and every JPEG before local reading, ignores the convenience PDF and keeps the encrypted page originals. Keep each pack within 100 pages and 200 MB. The Documents tab shows checklist progress and missing items. Identity-authorized staff can see hints labelled **From Rosid**. Hints do not populate reviewed inputs. The audit records the pack hash, capture time, app version, device model and checklist version. Hashes detect unexpected changes. They cannot prove who made the pack or verify the issuer.
+
 ## Walk through the screens
 
 1. In **Overview**, review the six setup steps. A handoff copies a link that requires the appropriate permissions. No email is sent.

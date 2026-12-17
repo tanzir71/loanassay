@@ -28,7 +28,11 @@ export function Drop({
         ? 'Add a version to ' + current + ' and keep the previous one.'
         : 'Match using e-TIN, NID or business name. Confirm the match after reading.',
     ],
-    ['bulk', 'Bulk import', 'Drop a spreadsheet or a ZIP with a folder for each applicant.'],
+    [
+      'bulk',
+      'Bulk import',
+      'Drop a spreadsheet or a ZIP with a folder per applicant, or a Rosid intake pack.',
+    ],
   ];
   if (current) list.unshift(...list.splice(1, 1));
   return (
@@ -170,6 +174,7 @@ export function Documents({ docs }: { docs: Document[] }) {
               <select
                 className="grow"
                 aria-label={'Type of ' + d.file}
+                disabled={!!d.pack}
                 value={d.kind}
                 onChange={(e) => change(docs.map((x) => (x === d ? { ...d, kind: e.target.value } : x)))}
               >
@@ -185,6 +190,11 @@ export function Documents({ docs }: { docs: Document[] }) {
               {d.file}
             </code>
             <small>
+              {d.pack && (
+                <>
+                  Rosid · {d.pack.matched} of {d.pack.total} documents matched ·{' '}
+                </>
+              )}
               {d.reader} · {d.pages} pages
             </small>
             <div className="row">

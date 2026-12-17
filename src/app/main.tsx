@@ -1,3 +1,4 @@
+import { Documents } from './Documents';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { createRoot } from 'react-dom/client';
 import '../tokens.css';
@@ -315,7 +316,11 @@ function Desk({ logout }: { logout: () => void }) {
     const enter = (e: DragEvent) => {
       if (!e.dataTransfer?.types.includes('Files')) return;
       e.preventDefault();
-      if (!dragged && allowed('start')) {
+      if (
+        !['documents', 'training', 'manual', 'voice', 'intake_kinds', 'voice_guides'].includes(page) &&
+        !dragged &&
+        allowed('start')
+      ) {
         over(defaultTarget.split('/')[0]);
         drag(e.dataTransfer.items.length || 1);
       }
@@ -329,6 +334,10 @@ function Desk({ logout }: { logout: () => void }) {
     };
     const drop = (e: DragEvent) => {
       if (!e.dataTransfer?.files.length) return;
+      if (['documents', 'training', 'manual', 'voice', 'intake_kinds', 'voice_guides'].includes(page)) {
+        e.preventDefault();
+        return;
+      }
       e.preventDefault();
       drag(0);
       if (allowed('start'))
@@ -453,6 +462,7 @@ function Desk({ logout }: { logout: () => void }) {
             {allowed('start') && allowed('export') && nav('manual', 'Manual sync')}
           </>
         )}
+        {modules?.intake && allowed('intake') && nav('documents', 'Document intake')}
         {(allowed('connect') || allowed('audit')) && <h4>Monitor</h4>}
         {(allowed('connect') || allowed('audit')) && nav('sync', 'Sync', data.pending)}
         {allowed('audit') && nav('audit', 'Audit log')}
@@ -463,14 +473,18 @@ function Desk({ logout }: { logout: () => void }) {
             {nav('products', 'Products & checklists')}
             {nav('rules', 'Scorecards & rules')}
             {nav('verify', 'Verification & models')}
-            {allowed('policy') && nav('modules', 'Modules')}
+
             {nav('team', 'Team & roles')}
             {nav('roles', 'Roles and permissions')}
           </>
         )}
+        {allowed('policy') && nav('modules', 'Modules')}
+        {modules?.intake && allowed('policy') && nav('intake_kinds', 'Document kinds')}
       </nav>
       <main className="work" key={route.join('/')}>
-        {page === 'modules' && allowed('policy') ? (
+        {page === 'documents' && modules?.intake && allowed('intake') ? (
+          <Documents />
+        ) : (page === 'modules' || (page === 'intake_kinds' && modules?.intake)) && allowed('policy') ? (
           <ModulesScreen />
         ) : page === 'manual' && allowed('start') && allowed('export') ? (
           <Manual />

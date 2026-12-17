@@ -4,15 +4,15 @@ import csv
 import hashlib
 import io
 import os
-from pathlib import Path, PurePosixPath
 import re
 import secrets
 import shutil
 import socket
 import struct
-import time
 import threading
+import time
 import zipfile
+from pathlib import Path, PurePosixPath
 from urllib.parse import quote
 
 import openpyxl
@@ -20,22 +20,23 @@ import pdfplumber
 import pypdfium2
 import pytesseract
 import zxingcpp
+from fastapi import APIRouter, HTTPException, Request, Response, UploadFile
 from PIL import Image
 from pillow_heif import register_heif_opener
-from fastapi import APIRouter, Request, Response, UploadFile, HTTPException
+
+from .access import config
+from .cases import Facility, Party, attach, closed, find, save, seal, unseal
 from .store import (
-    directory,
-    now,
+    audit,
+    can,
     cipher,
     digest,
-    audit,
+    directory,
+    now,
     require,
     transaction,
     user,
-    can,
 )
-from .cases import Facility, Party, attach, find, save, seal, unseal, closed
-from .access import config
 
 api = APIRouter(prefix="/api")
 pdf_lock = threading.Lock()
@@ -241,12 +242,39 @@ def inspect(file, text, page_count, signals, reader, folder):
     )
 
 
-def ocr(image, signals):
+def ocr(image, signals, words=None):
     if zxingcpp.read_barcodes(image):
         signals.append(["qr.present", "Low", "QR detected · verify with issuer"])
     if not shutil.which("tesseract"):
         return ""
     try:
+        if words is not None:
+            data = pytesseract.image_to_data(
+                image,
+                lang=os.getenv("OCR_LANG", "eng+ben"),
+                timeout=25,
+                output_type=pytesseract.Output.DICT,
+            )
+            lines = {}
+            for i, text in enumerate(data["text"]):
+                if not text.strip():
+                    continue
+                key = tuple(data[k][i] for k in ("block_num", "par_num", "line_num"))
+                lines.setdefault(key, []).append(text)
+                x, y, w, h = (data[k][i] for k in ("left", "top", "width", "height"))
+                words.append(
+                    (
+                        text,
+                        [
+                            x / image.width,
+                            y / image.height,
+                            (x + w) / image.width,
+                            (y + h) / image.height,
+                        ],
+                        max(0, float(data["conf"][i]) / 100),
+                    )
+                )
+            return "\n".join(" ".join(line) for line in lines.values())
         return pytesseract.image_to_string(
             image, lang=os.getenv("OCR_LANG", "eng+ben"), timeout=25
         )
@@ -254,7 +282,7 @@ def ocr(image, signals):
         return ""
 
 
-def read_document(file, raw, folder=""):
+def read_document(file, raw, folder="", sources=None):
     ext = Path(file).suffix.lower()
     signals = []
     if ext == ".pdf":
@@ -284,11 +312,28 @@ def read_document(file, raw, folder=""):
                         ["structure.fonts", "Medium", f"Multiple typefaces · p.{i + 1}"]
                     )
                 text = "" if hidden else p.extract_text()
+                words = [] if sources is not None else None
+                if words is not None and text.strip():
+                    words.extend(
+                        (
+                            w["text"],
+                            [
+                                w["x0"] / p.width,
+                                w["top"] / p.height,
+                                w["x1"] / p.width,
+                                w["bottom"] / p.height,
+                            ],
+                            1.0,
+                        )
+                        for w in p.extract_words()
+                    )
                 if not text.strip() and i < 20 and shutil.which("tesseract"):
                     with pdf_lock, pypdfium2.PdfDocument(raw) as rendered:
                         frame = rendered[i]
                         scale = min(2, 2400 / max(frame.get_size()))
-                        text = ocr(frame.render(scale=scale).to_pil(), signals)
+                        text = ocr(frame.render(scale=scale).to_pil(), signals, words)
+                if sources is not None:
+                    sources.append((text, words))
                 pages.append(text)
                 p.close()
         return inspect(
@@ -307,9 +352,11 @@ def read_document(file, raw, folder=""):
             422,
         )
         image.thumbnail((3200, 3200))
-        return inspect(
-            file, ocr(image.convert("RGB"), signals), 1, signals, "Local OCR", folder
-        )
+        words = [] if sources is not None else None
+        text = ocr(image.convert("RGB"), signals, words)
+        if sources is not None:
+            sources.append((text, words))
+        return inspect(file, text, 1, signals, "Local OCR", folder)
 
 
 def archive(raw):
@@ -374,7 +421,14 @@ def ingest(name, raw, allow_sheet=True):
             return [], sheets
         if name.lower().endswith(".zip"):
             with archive(raw) as z:
-                for entry in z.infolist():
+                if "manifest.json" in z.namelist():
+                    from . import packs
+
+                    try:
+                        documents = packs.read(z, name, allow_sheet, read_document)
+                    except ValueError as exc:
+                        raise HTTPException(422, "Invalid manifest.json") from exc
+                for entry in [] if documents else z.infolist():
                     if entry.is_dir():
                         continue
                     path = PurePosixPath(entry.filename.replace("\\", "/"))
@@ -418,7 +472,9 @@ def ingest(name, raw, allow_sheet=True):
 
 
 def preview(meta):
-    return {k: v for k, v in meta.items() if k not in ("text", "flows", "party")}
+    return {
+        k: v for k, v in meta.items() if k not in ("text", "flows", "party", "hints")
+    }
 
 
 def persist(db, docs, owner):

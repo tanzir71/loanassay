@@ -1,3 +1,4 @@
+import { Documents } from '../app/Documents';
 import { useEffect, useReducer, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import '../tokens.css';
@@ -25,7 +26,8 @@ for (const key of ['market', 'lang']) {
 }
 const language = back.searchParams.get('lang') || 'en';
 const [, fictional, resetLabel, backLabel, notice, openLabel] = demoLabels(language);
-const current = () => location.hash.slice(1) || 'cases';
+const samples: Record<string, string> = { 'document-intake': 'documents/invoices' };
+const current = () => location.hash.slice(1) || samples[params.get('sample') || ''] || 'cases';
 const lists = ['cases', 'review', 'flagged'];
 function Demo() {
   const [path, navigate] = useState(current);
@@ -113,7 +115,13 @@ function Demo() {
     notify('Sample cases restored');
   }
   const allowed = (key: string) =>
-    ['see', 'audit', 'export', ...(isMaker ? ['edit', 'start', 'recommend'] : ['approve'])].includes(key);
+    [
+      'intake',
+      'see',
+      'audit',
+      'export',
+      ...(isMaker ? ['edit', 'start', 'recommend'] : ['approve', 'signoff']),
+    ].includes(key);
   const context: Workspace = {
     publicDemo: true,
     sample: true,
@@ -219,6 +227,7 @@ function Demo() {
           {nav('flagged', 'Flagged', rows.filter(flagged).length)}
           {isMaker && nav('bulk', 'Bulk upload')}
           <h4>Monitor</h4>
+          {nav('documents', 'Document intake')}
           {nav('sync', 'Sync', data.pending)}
           {nav('audit', 'Audit log')}
           <h4>Try a case</h4>
@@ -263,6 +272,8 @@ function Demo() {
             <Case />
           ) : page === 'audit' ? (
             <Audit />
+          ) : page === 'documents' ? (
+            <Documents />
           ) : page === 'sync' ? (
             <Sync />
           ) : page === 'bulk' && isMaker ? (

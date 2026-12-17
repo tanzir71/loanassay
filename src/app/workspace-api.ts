@@ -13,5 +13,6 @@ export async function api<T>(path: string, body?: unknown): Promise<T> {
     const error = await r.json().catch(() => ({}));
     throw new Error(error.detail || 'The server could not complete the request.');
   }
+  if (r.headers.get('content-type')?.startsWith('text/')) return (await r.text()) as T;
   return r.json();
 }

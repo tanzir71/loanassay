@@ -136,6 +136,26 @@ with sync_playwright() as playwright:
     button("Trace a balance break").click()
     expect(page.locator("h1")).to_contain_text("Nizam")
     assert page.evaluate("document.documentElement.scrollWidth") <= 320
+    page.set_viewport_size({"width":1440,"height":900})
+    page.goto(site+"demo/?sample=document-intake")
+    page.get_by_text("4 to review",exact=True).wait_for()
+    page.locator(".doc-link").first.click()
+    page.locator(".doc-paper > span").wait_for()
+    for n,idx in enumerate([0,0,1,2]):
+        page.get_by_label("File",exact=True).select_option(str(idx))
+        page.get_by_role("button",name="Review",exact=True).first.click()
+        if n==1:
+            page.fill("[name=value]","12400")
+        page.fill("[name=reason]","Verified against sample")
+        page.get_by_role("button",name="Save review").click()
+        page.get_by_text(f"{3-n} to review",exact=True).wait_for()
+    assert page.get_by_role("button",name="Sign off").is_disabled()
+    page.get_by_label("View as").select_option("Checker")
+    button("Sign off").click()
+    with page.expect_download():
+        button("Export CSV").click()
+    page.set_viewport_size({"width":320,"height":740})
+    assert page.evaluate("document.documentElement.scrollWidth")<=320
     assert not errors, errors
     print("Passed localized entry, case review, decisions, audit, intake, bulk import, sync, reset and mobile layout.", site)
     browser.close()

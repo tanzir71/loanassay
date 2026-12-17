@@ -303,6 +303,17 @@ function Docs() {
             {c.missing.includes(k) ? '○' : '✓'}　{k}
           </span>
         ))}
+        {c.packs?.map((p) => (
+          <div className="soft stack" key={p.hash}>
+            <b>
+              Rosid · {p.matched} of {p.total} documents matched
+            </b>
+            <span>
+              v{p.version} · {p.captured}
+            </span>
+            {p.missing.length > 0 && <span>Missing · {p.missing.join(', ')}</span>}
+          </div>
+        ))}
         <h4>Files and versions</h4>
         {c.documents.map((f) => (
           <button
@@ -323,6 +334,18 @@ function Docs() {
               <h2>
                 {d.file} · v{d.version}
               </h2>
+              {!!d.hints?.length && (
+                <div className="soft stack">
+                  <b>From Rosid · Unverified hints</b>
+                  {d.hints.map((h, i) => (
+                    <span key={i}>
+                      {Object.entries(h)
+                        .map(([k, v]) => k + ' ' + String(v))
+                        .join(' · ')}
+                    </span>
+                  ))}
+                </div>
+              )}
               {allowed('identity') && d.reader !== 'Sample' && (
                 <a className="link" href={'/api/original/' + d.id}>
                   Download original ↓

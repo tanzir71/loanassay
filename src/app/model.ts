@@ -46,7 +46,17 @@ export type Loan = {
   cif: string;
   external: string;
 };
+export type Pack = {
+  hash: string;
+  missing: string[];
+  matched: number;
+  total: number;
+  version: string;
+  captured: string;
+};
 export type Document = {
+  pack?: Pack;
+  hints?: Record<string, unknown>[];
   id: string;
   sha: string;
   file: string;

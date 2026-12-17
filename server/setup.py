@@ -332,11 +332,24 @@ def probe(req: Request):
         return result
 
 
+from . import intake
+
+
 def module_values(db):
-    return {"modules": modules(db)}
+    values = {"modules": modules(db)}
+    if modules(db)["intake"]:
+        values["intake_kinds"] = get(db, "intake_kinds", intake.KINDS)
+    return values
+
+
+@api.post("/intake_kinds")
+def set_kinds(req: Request, data: dict):
+    return propose_settings(req, "intake_kinds", data)
 
 
 def validate_settings(key, values):
+    if key == "intake_kinds":
+        return intake.validate(values)
     if key == "modules":
         require(
             isinstance(values, dict)
@@ -380,6 +393,7 @@ def set_modules(req: Request, data: dict):
 def propose_settings(req, key, data):
     with transaction() as db:
         me = user(db, req, "policy")
+        require(key in module_values(db), "Module unavailable", 404)
         values = validate_settings(key, data.get("settings", data))
         rev = get(db, "version:" + key, 0)
         require(
@@ -407,6 +421,7 @@ def review_settings(db, me, item, accept):
     key = item["target"]
     if accept:
         payload = decrypted(item["body"])
+        require(key in module_values(db), "Module unavailable", 404)
         new = validate_settings(key, payload["settings"])
         current = dict(
             settings=module_values(db)[key], version=get(db, "version:" + key, 0)

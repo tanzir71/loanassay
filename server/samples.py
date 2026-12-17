@@ -269,3 +269,58 @@ def load_samples(db, me):
             )
         save(db, c, me["id"], "Sample file reviewed · " + stage)
     return "LN-26-0381"
+
+
+INTAKE = [
+    (
+        f"Sample invoice {n}.pdf",
+        [
+            "SAMPLE INVOICE",
+            f"Invoice no: INV-{n:03d}",
+            "Supplier: Sample Paper Works",
+            "Date: 2025-02-15",
+            f"BIN: 12345678{n}",
+            "Item 1    8200",
+            "Item 2    4200",
+            "Total: " + ("12900" if n == 1 else "12400"),
+        ],
+    )
+    for n in range(1, 4)
+] + [
+    (
+        "Sample contract.pdf",
+        [
+            "SAMPLE CONTRACT",
+            "Parties: Demo Bank and Sample Paper Works",
+            "Start date: 2025-01-01",
+            "Renewal: Annual",
+            "Notice period: 30 days",
+            "Termination: Written notice",
+        ],
+    )
+]
+
+
+def sample_pdf(lines):
+    """Small ASCII text layer for fictional documents, no PDF writer dependency."""
+    content = (
+        "BT /F 18 Tf 54 755 Td "
+        + " 0 -42 Td ".join("(" + line + ") Tj" for line in lines)
+        + " ET"
+    )
+    objects = [
+        "<< /Type /Catalog /Pages 2 0 R >>",
+        "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+        "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F 4 0 R >> >> /Contents 5 0 R >>",
+        "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+        f"<< /Length {len(content)} >>\nstream\n{content}\nendstream",
+    ]
+    pdf = "%PDF-1.4\n"
+    entries = ""
+    for n, obj in enumerate(objects, 1):
+        entries += f"{len(pdf):010} 00000 n \n"
+        pdf += f"{n} 0 obj\n{obj}\nendobj\n"
+    return (
+        pdf
+        + f"xref\n0 6\n0000000000 65535 f \n{entries}trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n{len(pdf)}\n%%EOF\n"
+    ).encode()

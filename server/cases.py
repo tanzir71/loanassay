@@ -1,23 +1,24 @@
-from typing import Literal
 import datetime as dt
 import json
+from typing import Literal
 
 from fastapi import APIRouter, Request
-from pydantic import BaseModel, Field, ConfigDict
-from .policy import PRODUCTS, DEFAULT_RULES, TYPES, CODES, products, assess
+from pydantic import BaseModel, ConfigDict, Field
+
+from .policy import CODES, DEFAULT_RULES, PRODUCTS, TYPES, assess, products
 from .store import (
     audit,
+    can,
     cipher,
+    defaults,
+    digest,
     encode,
     get,
-    put,
-    user,
     now,
-    transaction,
+    put,
     require,
-    can,
-    digest,
-    defaults,
+    transaction,
+    user,
 )
 
 api = APIRouter(prefix="/api")
@@ -147,6 +148,7 @@ def find(db, ref, me, permission=None):
 def attach(db, c, staff, files, owner=None):
     seen = {d["sha"] for d in c["documents"]}
     added = 0
+    packs = {}
     for key, kind in files.items():
         row = db.execute(
             "SELECT * FROM uploads WHERE id=? AND owner=? AND ref IS NULL",
@@ -157,6 +159,14 @@ def attach(db, c, staff, files, owner=None):
             continue
         seen.add(row["sha"])
         meta = unseal(row["meta"])
+        if "pack" in meta:
+            info = meta["pack"]
+            require(
+                not kind or kind == meta["kind"],
+                "Keep the original Rosid checklist types",
+                422,
+            )
+            packs.setdefault(info["hash"], []).append(meta)
         if kind:
             require(kind in TYPES, "Unknown file type", 422)
             meta["kind"] = kind
@@ -203,6 +213,21 @@ def attach(db, c, staff, files, owner=None):
         for field in ("turnover", "tax", "net", "debt", "collateral"):
             if not c["financial"][field] and field in meta["fields"]:
                 c["financial"][field] = meta["fields"][field]
+    for pages in packs.values():
+        info = pages[0]["pack"]
+        require(
+            len(pages) == pages[0]["packPages"],
+            "Attach every page from the Rosid pack together",
+            422,
+        )
+        c.setdefault("packs", []).append(info)
+        audit(
+            db,
+            staff,
+            "intake_pack.imported · "
+            + encode({k: v for k, v in info.items() if k != "missing"}),
+            c["ref"],
+        )
     return added
 
 
@@ -318,6 +343,7 @@ def details(c, me):
         for d in result["documents"]:
             d["fields"].pop("nid", None)
             d.pop("text", None)
+            d.pop("hints", None)
     return result
 
 

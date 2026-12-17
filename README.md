@@ -10,6 +10,12 @@ Choose **Try live demo** on the landing page to open 14 fictional cases without 
 
 The landing page and demo entry controls follow the visitor’s language. The case screens use English and the sample portfolio uses Bangladeshi taka. Use fictional details only. The demo runs entirely in the current tab with simulated imports and decisions. **Reset demo** or reload to discard changes. The private workspace requires its own sign-in.
 
+## Features
+
+- SME case review, manual bulk import and reconciliation, optional inbound connectors and review exports
+- [Document intake](https://tanzir71.github.io/loanassay/demo/?sample=document-intake) with page-linked checks, independent sign-off and batch exports
+- Rosid intake pack import for signed-in staff, including manifest and page checks
+
 ## Private workspace
 
 ### Try the Docker installation
