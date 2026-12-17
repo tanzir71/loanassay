@@ -35,6 +35,16 @@ export default defineConfig({
       },
     ],
   },
-  build: { rolldownOptions: { input: ['index.html', 'demo/index.html'] } },
+  build: {
+    rolldownOptions: {
+      input: [
+        'index.html',
+        'demo/index.html',
+        ...['document-intake', 'policy-training', 'brand-voice'].map(
+          (slug) => 'industries/' + slug + '/index.html',
+        ),
+      ],
+    },
+  },
   base: '/loanassay/',
 });

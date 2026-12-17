@@ -1,10 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
-import { Logo, Button } from '../components';
+import { Logo, Button, CheckRow } from '../components';
 import { REPO_URL, type Locale } from './content';
 import { markets, regional, type Region } from './markets';
 import { demoLabels } from './demoLabels';
 import './landing.css';
+import { IntakeSection, CaptureSection, TrainingSection } from './Solutions';
+import { IndustryBand } from './IndustryPage';
 
+const POINT_COLORS = ['var(--la-navy)', 'var(--la-teal)', 'var(--la-teal)', 'var(--la-green)'];
 const STEP_COLORS = ['#01295f', '#01295f', '#0b7a87', '#0b7a87', '#0b7a87', '#c98a14', '#1a7f52', '#1a7f52'];
 const PHASE_COLORS = ['#01295f', '#0b7a87', '#c98a14', '#1a7f52'];
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -127,6 +130,8 @@ export function Landing({
   const prompt = useRef<HTMLPreElement>(null);
   const region = market || { code: 'BD', language: locale };
   const { code, language } = region;
+  const showAddOns = code === 'BD' && (language === 'en' || language === 'bn');
+  const [menu, setMenu] = useState(false);
   const demoUrl =
     (selectMarket ? import.meta.env.BASE_URL : '../') + 'demo/?market=' + code + '&lang=' + language;
   const [demoLabel] = demoLabels(language);
@@ -163,12 +168,35 @@ export function Landing({
     >
       <header className="lp-nav">
         <Logo size={28} />
-        <nav>
-          <a href="#how">{t.nav.how}</a>
-          <a href="#evidence">{t.nav.evidence}</a>
-          <a href="#screens">{t.nav.screens}</a>
-          <a href="#setup">{t.nav.setup}</a>
-          <a href="#roadmap">{t.nav.roadmap}</a>
+        <nav
+          onKeyDown={(e) => {
+            if (e.key === 'Escape') setMenu(false);
+          }}
+        >
+          <button
+            type="button"
+            className="lp-menu lp-lang"
+            aria-expanded={menu}
+            aria-controls="home-links"
+            onClick={() => setMenu(!menu)}
+            aria-label={language === 'bn' ? 'মেনু' : 'Menu'}
+          >
+            ☰
+          </button>
+          <div className="lp-links" id="home-links" data-open={menu} onClick={() => setMenu(false)}>
+            <a href="#how">{t.nav.how}</a>
+            {showAddOns && <a href="#retail">{t.nav.retail}</a>}
+            <a href="#evidence">{t.nav.evidence}</a>
+            <a href="#screens">{t.nav.screens}</a>
+            {showAddOns && (
+              <>
+                <a href="#intake">{t.nav.solutions}</a>
+                <a href="#industries">{t.nav.industries}</a>
+              </>
+            )}
+            <a href="#setup">{t.nav.setup}</a>
+            <a href="#roadmap">{t.nav.roadmap}</a>
+          </div>
           {selectMarket && (
             <select
               className="lp-lang country"
@@ -314,6 +342,44 @@ export function Landing({
           </ol>
         </section>
 
+        {showAddOns && (
+          <section id="retail" className="lp-sec lp-sec--tint">
+            <p className="lp-num">{t.retail.num}</p>
+            <h2>{t.retail.title}</h2>
+            <p className="lp-sec__lead">{t.retail.lead}</p>
+            <div className="lp-retail">
+              <div className="lp-retail__phones">
+                {t.retail.phones.map((p) => (
+                  <img key={p.src} src={p.src} alt={p.alt} loading="lazy" />
+                ))}
+              </div>
+              <div className="lp-retail__side">
+                <ul className="lp-retail__points">
+                  {t.retail.points.map((p, i) => (
+                    <li key={p.title}>
+                      <em style={{ background: POINT_COLORS[i] }} />
+                      <div>
+                        <h3>{p.title}</h3>
+                        <p>{p.body}</p>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+                <div className="lp-retail__checks">
+                  <header>
+                    <b>{t.retail.checksTitle}</b>
+                    <span>{t.retail.checksMeta}</span>
+                  </header>
+                  {t.retail.checks.map((c) => (
+                    <CheckRow key={c.title} title={c.title} detail={c.detail} status={c.tone} />
+                  ))}
+                </div>
+                <p className="lp-retail__note">{t.retail.note}</p>
+              </div>
+            </div>
+          </section>
+        )}
+
         <section id="evidence" className="lp-sec lp-sec--white">
           <p className="lp-num">{t.models.num}</p>
           <h2>{t.models.title}</h2>
@@ -366,6 +432,13 @@ export function Landing({
           </div>
         </section>
 
+        {showAddOns && (
+          <>
+            <IntakeSection t={t} />
+            <CaptureSection t={t} />
+            <TrainingSection t={t} />
+          </>
+        )}
         <section id="setup" className="lp-sec lp-sec--ink">
           <p className="lp-num">{t.setup.num}</p>
           <h2>{t.setup.title}</h2>
@@ -414,6 +487,7 @@ export function Landing({
           </div>
         </section>
 
+        {showAddOns && <IndustryBand bn={language === 'bn'} />}
         <section className="lp-final">
           <div>
             <h2>{t.cta.title}</h2>

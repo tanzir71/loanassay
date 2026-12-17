@@ -10,3 +10,5 @@ export * from './RatingScale';
 export * from './DropZone';
 export * from './FieldMappingRow';
 export * from './PermissionCell';
+export * from './retail';
+export * from './Solutions';

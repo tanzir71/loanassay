@@ -210,3 +210,49 @@
 .lp-demo { gap: 9px; }
 .lp[dir=rtl] .lp-demo svg { transform: scaleX(-1); }
 .lp-inline-demo { color: var(--la-navy); font-weight: 600; text-underline-offset: 4px; }
+
+/* Retail add-on (v4). Follows the "Retail loans" section in frames L1r and L2r on the retail Figma page. */
+.lp-sec--tint { background: var(--la-teal-tint); }
+.lp-retail { display: grid; grid-template-columns: auto 1fr; gap: 48px; margin-top: 48px; align-items: start; }
+.lp-retail__phones { display: flex; gap: 16px; }
+.lp-retail__phones img { width: 242px; display: block; border-radius: 16px; background: var(--la-canvas); }
+.lp-retail__side { display: grid; gap: 24px; }
+.lp-retail__points { list-style: none; padding: 0; margin: 0; display: grid; gap: 22px; }
+.lp-retail__points li { display: flex; gap: 14px; }
+.lp-retail__points em { flex: none; width: 8px; height: 8px; border-radius: 1px; margin-top: 8px; }
+.lp-retail__points p { font-size: 14px; line-height: 1.5; color: var(--la-muted); margin: 4px 0 0; }
+.lp-retail__checks { background: #fff; border-radius: 4px; padding: 16px 18px; display: grid; gap: 2px; font-family: var(--la-font); }
+.lp-retail__checks header { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-bottom: 8px; }
+.lp-retail__checks header b { font-size: 15px; font-weight: 600; color: var(--la-ink); }
+.lp[lang='bn'] .lp-retail__checks header b { font-family: 'Hind Siliguri', var(--la-font); }
+.lp-retail__checks header span { font: 400 11px/1 var(--la-mono); color: var(--la-muted); white-space: nowrap; }
+.lp-retail__note { font: 400 12px/1.5 var(--la-mono); color: var(--la-muted); margin: 0; }
+.lp[lang='bn'] .lp-retail__note { font-family: 'Hind Siliguri', var(--la-font); }
+@media (max-width: 1280px) {
+  .lp-retail { grid-template-columns: 1fr; }
+  .lp-retail__phones { overflow-x: auto; }
+}
+@media (max-width: 860px) {
+  .lp-retail__phones img { width: 200px; }
+}
+
+.lp .lp-retail{grid-template-columns:auto minmax(0,1fr)}
+.lp-retail__phones {min-width:0;align-items:start}
+.lp-retail__phones img {flex:none;height:auto}
+.lp-retail__checks header {flex-wrap:wrap}
+.lp-retail__side,.lp-retail__checks{min-width:0}
+.lp-links {display:flex;align-items:center;gap:inherit}
+.lp-menu{display:none}
+.lp-nav{position:relative}
+@media(max-width:1279px) {
+ .lp .lp-retail{grid-template-columns:minmax(0,1fr)}
+ .lp-menu{display:inline-block}
+ .lp-links {display:none}
+ .lp-links[data-open=true]{display:grid; background:var(--la-card);position:absolute;top:100%;inset-inline:var(--gutter);z-index:5;gap:0;grid-template-columns:repeat(2,1fr);padding:12px;border-radius:4px}
+ .lp-nav nav .lp-links a:not(.lp-btn){display:block;padding:10px 12px;white-space:normal}
+}
+@media(max-width:370px) {
+ .lp .lp-nav nav{width:100%;gap:5px}
+ .lp .lp-nav .lp-lang.country{max-width:88px}
+ .lp-nav .lp-btn,.lp-nav .lp-lang{padding-inline:6px}
+}

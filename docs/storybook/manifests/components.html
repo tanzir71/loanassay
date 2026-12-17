@@ -620,13 +620,13 @@
 <header>
   <div class="wrap">
     <h1>Manifest Debugger</h1>
-    <div class="summary"><a class="filter-pill all" data-k="all" href="#filter-all">All</a><a class="filter-pill err" data-k="errors" href="#filter-errors">8/8 API errors</a><a class="filter-pill info" data-k="infos" href="#filter-infos">8/8 infos</a><span class="filter-pill ok" aria-disabled="true">17 stories ok</span></div>
+    <div class="summary"><a class="filter-pill all" data-k="all" href="#filter-all">All</a><a class="filter-pill err" data-k="errors" href="#filter-errors">11/11 API errors</a><a class="filter-pill info" data-k="infos" href="#filter-infos">11/11 infos</a><span class="filter-pill ok" aria-disabled="true">45 stories ok</span></div>
   </div>
 </header>
 <main>
   <div class="wrap">
     <div class="note info" style="margin-bottom: 16px;">
-            <strong>Tip:</strong> You are using <code>react-docgen</code> (the default). Generation took <strong>0.2s</strong>. For higher quality prop types, consider switching to <code>react-docgen-typescript</code> in your <code>main.ts</code>:
+            <strong>Tip:</strong> You are using <code>react-docgen</code> (the default). Generation took <strong>0.1s</strong>. For higher quality prop types, consider switching to <code>react-docgen-typescript</code> in your <code>main.ts</code>:
             <pre><code>typescript: {
   reactDocgen: 'react-docgen-typescript',
 }</code></pre>
@@ -763,6 +763,284 @@ More info: https://storybook.js.org/docs/configure/integration/typescript?ref=er
   </div>
 </article>
 <article
+  id="retail-file-checks"
+  class="card 
+  has-error
+  has-info
+  no-story-error
+  no-story-warning
+  
+  no-doc-error"
+  role="listitem"
+  aria-label="CheckRow">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-err"></span> CheckRow</h2>
+      <div class="badges">
+        <label for="c-1-retail-file-checks-err" class="badge err as-toggle">API error</label>
+        <label for="c-1-retail-file-checks-info" class="badge info as-toggle">1 info</label>
+        <label for="c-1-retail-file-checks-stories" class="badge ok as-toggle">9 stories</label>
+        
+        
+      </div>
+    </div>
+    <div class="meta" title="./src/stories/Retail.stories.tsx">retail-file-checks · ./src/stories/Retail.stories.tsx</div>
+    
+    
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  <input id="c-1-retail-file-checks-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-1-retail-file-checks-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-1-retail-file-checks-stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+  
+
+  <div class="panels">
+    
+        <div class="panel panel-err">
+          
+    <div class="note err">
+      <div class="note-title">API error</div>
+      <div class="note-body"><pre><code>Storybook found TypeScript 7.0.2 as the `typescript` package. TypeScript 7 does not include the compiler API that Storybook uses to read your component types for Controls and the Docs args table.
+
+If package.json has no `typescript` entry, your package manager installed TypeScript 7 for Storybook&#39;s peer dependency. Add `typescript@^6` to the devDependencies in package.json.
+
+If your project uses TypeScript 7, install TypeScript 7 and TypeScript 6 side by side. In package.json, replace the `typescript` entry in devDependencies with these two entries:
+
+  &quot;@typescript/native&quot;: &quot;npm:typescript@^7.0.2&quot;,
+  &quot;typescript&quot;: &quot;npm:@typescript/typescript6@^6.0.2&quot;
+
+`tsc` stays on TypeScript 7, and the `typescript` package is TypeScript 6. Both entries are necessary.
+
+Then install dependencies and restart Storybook.
+
+More info: https://storybook.js.org/docs/configure/integration/typescript?ref=error#typescript-7
+</code></pre></div>
+    </div>
+        </div>
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
+    </div>
+        </div>
+    
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          <div class="note ok">
+                <div class="row">
+                  <span class="ex-name">Imports</span>
+                </div>
+                <pre><code>import {
+  AddressBar,
+  ChecklistItem,
+  CheckRow,
+  ConsentField,
+  CoverageBars,
+  ExportFileCard,
+  FileStatus,
+  MobileButton,
+  MonthDots,
+  OfferCard,
+  ProductCard,
+  RetailQueueRow,
+} from '../components';</code></pre>
+              </div>
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Pass</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Pass = () =&gt; (
+  &lt;CheckRow
+    title=&quot;Matches the Bengal Ledger CSV format&quot;
+    detail=&quot;Expected columns and date format · 1,486 rows&quot;
+    status=&quot;pass&quot;
+  /&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Review</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Review = () =&gt; (
+  &lt;CheckRow
+    title=&quot;Fewer SMS in August&quot;
+    detail=&quot;SMS on 14 of 31 days · phone change, or messages deleted&quot;
+    status=&quot;warn&quot;
+  /&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Fail</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Fail = () =&gt; (
+  &lt;CheckRow
+    title=&quot;File seen on another application&quot;
+    detail=&quot;Same file hash as LN-R-26-0917&quot;
+    status=&quot;fail&quot;
+  /&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">B2 · File checks</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const BankFileChecks = () =&gt; (
+  &lt;div style={{ width: 640, display: &#39;grid&#39;, gap: 12 }}&gt;
+    &lt;FileStatus pass={6} review={1} /&gt;
+    &lt;div style={{ background: &#39;#fff&#39;, padding: &#39;4px 16px&#39;, borderRadius: 4 }}&gt;
+      &lt;CheckRow title=&quot;Matches the Bengal Ledger CSV format&quot; detail=&quot;Expected columns and date format · 1,486 rows&quot; /&gt;
+      &lt;CheckRow title=&quot;Covers the 12 months asked for&quot; detail=&quot;1 Jan to 31 Dec 2026&quot; /&gt;
+      &lt;CheckRow title=&quot;Salary matches the bank statement&quot; detail=&quot;6 of 6 overlapping months within 1%&quot; /&gt;
+      &lt;CheckRow title=&quot;No sign the file was edited&quot; detail=&quot;Row order, running totals and timestamps agree&quot; /&gt;
+      &lt;CheckRow title=&quot;Not seen on another application&quot; detail=&quot;File hash checked against 2,184 earlier files&quot; /&gt;
+      &lt;CheckRow title=&quot;Phone number matches the applicant&quot; detail=&quot;Same number as on the NID check&quot; /&gt;
+      &lt;CheckRow status=&quot;warn&quot; title=&quot;Fewer SMS in August&quot; detail=&quot;SMS on 14 of 31 days · phone change, or messages deleted&quot; /&gt;
+    &lt;/div&gt;
+    &lt;CoverageBars months={coverage} /&gt;
+  &lt;/div&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">B1 · Retail queue rows</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Queue = () =&gt; (
+  &lt;div role=&quot;table&quot; style={{ width: 860 }}&gt;
+    &lt;RetailQueueRow id=&quot;LN-R-26-1182&quot; applicant=&quot;Nusrat Jahan&quot; product=&quot;Wedding loan&quot; amount=&quot;৳1,50,000&quot; file=&quot;review&quot; sent=&quot;2 h ago&quot; /&gt;
+    &lt;RetailQueueRow id=&quot;LN-R-26-1179&quot; applicant=&quot;Arif Hossain&quot; product=&quot;Personal loan&quot; amount=&quot;৳80,000&quot; file=&quot;checked&quot; sent=&quot;5 h ago&quot; /&gt;
+    &lt;RetailQueueRow id=&quot;LN-R-26-1174&quot; applicant=&quot;Farzana Akter&quot; product=&quot;Travel loan&quot; amount=&quot;৳2,00,000&quot; file=&quot;none&quot; sent=&quot;Yesterday&quot; /&gt;
+    &lt;RetailQueueRow id=&quot;LN-R-26-1170&quot; applicant=&quot;Mahmud Karim&quot; product=&quot;Education loan&quot; amount=&quot;৳1,20,000&quot; file=&quot;reading&quot; sent=&quot;Yesterday&quot; /&gt;
+  &lt;/div&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">R1 · Choose a loan</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const ApplicantChooseLoan = function R1() {
+  const [pick, setPick] = useState(0);
+  return (
+    &lt;div style={phone}&gt;
+      &lt;AddressBar /&gt;
+      &lt;ProductCard name=&quot;Wedding loan&quot; amount=&quot;Up to ৳3,00,000 · 6 to 18 months&quot; rate=&quot;9.5%&quot; note=&quot;Lower rate with a Bengal Ledger export&quot; selected={pick === 0} onSelect={() =&gt; setPick(0)} /&gt;
+      &lt;ProductCard name=&quot;Personal loan&quot; amount=&quot;Up to ৳5,00,000 · 12 to 36 months&quot; rate=&quot;11%&quot; selected={pick === 1} onSelect={() =&gt; setPick(1)} /&gt;
+      &lt;MobileButton&gt;Continue&lt;/MobileButton&gt;
+    &lt;/div&gt;
+  );
+};</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">R2 · Documents</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const ApplicantDocuments = () =&gt; (
+  &lt;div style={phone}&gt;
+    &lt;AddressBar /&gt;
+    &lt;div style={{ background: &#39;#fff&#39;, padding: &#39;0 14px&#39;, borderRadius: 6 }}&gt;
+      &lt;ChecklistItem title=&quot;NID, front and back&quot; detail=&quot;Photo or PDF&quot; state=&quot;added&quot; /&gt;
+      &lt;ChecklistItem title=&quot;Selfie&quot; detail=&quot;Matched to the NID photo&quot; state=&quot;added&quot; /&gt;
+      &lt;ChecklistItem title=&quot;Salary statement, 6 months&quot; detail=&quot;PDF from your bank&quot; /&gt;
+      &lt;ChecklistItem title=&quot;Bengal Ledger export&quot; detail=&quot;CSV, up to 12 months · lowers the rate&quot; state=&quot;optional&quot; /&gt;
+      &lt;ChecklistItem title=&quot;What the loan is for&quot; detail=&quot;Optional · a venue booking, admission letter or quote&quot; state=&quot;optional&quot; /&gt;
+    &lt;/div&gt;
+    &lt;MobileButton&gt;Continue&lt;/MobileButton&gt;
+  &lt;/div&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">R4 · Check the file before sending</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const ApplicantUpload = () =&gt; (
+  &lt;div style={phone}&gt;
+    &lt;AddressBar /&gt;
+    &lt;ExportFileCard name=&quot;bengal-ledger-2026.csv&quot; size=&quot;412 KB&quot; rows={1486} onReplace={() =&gt; {}} /&gt;
+    &lt;div style={{ background: &#39;#0e1a27&#39;, color: &#39;#fff&#39;, padding: 14, borderRadius: 6, display: &#39;grid&#39;, gap: 8 }}&gt;
+      &lt;small style={{ font: &#39;400 9px/1 var(--la-mono)&#39;, color: &#39;#7fd3dc&#39; }}&gt;JAN – DEC 2026 · READ ON THIS PHONE&lt;/small&gt;
+      &lt;b style={{ fontSize: 18 }}&gt;12 months&lt;/b&gt;
+      &lt;CoverageBars months={coverage} dark /&gt;
+    &lt;/div&gt;
+    &lt;div style={{ background: &#39;#fff&#39;, padding: &#39;0 14px&#39;, borderRadius: 6 }}&gt;
+      &lt;ConsentField label=&quot;Every row in the file&quot; detail=&quot;As Bengal Ledger exported it&quot; /&gt;
+      &lt;ConsentField label=&quot;Monthly totals worked out from it&quot; detail=&quot;Money in and out, spending groups&quot; /&gt;
+      &lt;ConsentField label=&quot;Your SMS inbox&quot; detail=&quot;Only the file you upload is sent&quot; shared={false} /&gt;
+    &lt;/div&gt;
+    &lt;MobileButton&gt;Send with my application&lt;/MobileButton&gt;
+    &lt;MobileButton variant=&quot;link&quot;&gt;Choose another file&lt;/MobileButton&gt;
+  &lt;/div&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">R6 · Offer</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const ApplicantOffer = () =&gt; (
+  &lt;div style={phone}&gt;
+    &lt;AddressBar /&gt;
+    &lt;OfferCard amount=&quot;৳1,50,000&quot; rate=&quot;9.5%&quot; months={12} monthly=&quot;৳13,152&quot; /&gt;
+    &lt;div style={{ background: &#39;#fff&#39;, padding: 14, borderRadius: 6, display: &#39;grid&#39;, gap: 14 }}&gt;
+      &lt;MonthDots label=&quot;Salary arrived on time&quot; months={months.map(() =&gt; true)} /&gt;
+      &lt;MonthDots label=&quot;Bills paid on time&quot; months={months.map((_, i) =&gt; i !== 7)} /&gt;
+    &lt;/div&gt;
+    &lt;MobileButton&gt;Accept and read the agreement&lt;/MobileButton&gt;
+    &lt;MobileButton variant=&quot;link&quot;&gt;Change amount&lt;/MobileButton&gt;
+  &lt;/div&gt;
+);</code></pre>
+              
+            </div>
+        </div>
+    
+    
+  </div>
+</article>
+<article
   id="components-cib-class"
   class="card 
   has-error
@@ -777,9 +1055,9 @@ More info: https://storybook.js.org/docs/configure/integration/typescript?ref=er
     <div class="title">
       <h2><span class="status-dot dot-err"></span> CibClass</h2>
       <div class="badges">
-        <label for="c-1-components-cib-class-err" class="badge err as-toggle">API error</label>
-        <label for="c-1-components-cib-class-info" class="badge info as-toggle">1 info</label>
-        <label for="c-1-components-cib-class-stories" class="badge ok as-toggle">1 story</label>
+        <label for="c-2-components-cib-class-err" class="badge err as-toggle">API error</label>
+        <label for="c-2-components-cib-class-info" class="badge info as-toggle">1 info</label>
+        <label for="c-2-components-cib-class-stories" class="badge ok as-toggle">1 story</label>
         
         
       </div>
@@ -791,9 +1069,9 @@ More info: https://storybook.js.org/docs/configure/integration/typescript?ref=er
   </div>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
-  <input id="c-1-components-cib-class-err" class="tg tg-err" type="checkbox" hidden />
-  <input id="c-1-components-cib-class-info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-1-components-cib-class-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-2-components-cib-class-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-2-components-cib-class-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-2-components-cib-class-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
   
@@ -877,9 +1155,9 @@ More info: https://storybook.js.org/docs/configure/integration/typescript?ref=er
     <div class="title">
       <h2><span class="status-dot dot-err"></span> Foundations</h2>
       <div class="badges">
-        <label for="c-2-foundations-brand-colour-and-type-err" class="badge err as-toggle">API error</label>
-        <label for="c-2-foundations-brand-colour-and-type-info" class="badge info as-toggle">1 info</label>
-        <label for="c-2-foundations-brand-colour-and-type-stories" class="badge ok as-toggle">1 story</label>
+        <label for="c-3-foundations-brand-colour-and-type-err" class="badge err as-toggle">API error</label>
+        <label for="c-3-foundations-brand-colour-and-type-info" class="badge info as-toggle">1 info</label>
+        <label for="c-3-foundations-brand-colour-and-type-stories" class="badge ok as-toggle">1 story</label>
         
         
       </div>
@@ -891,9 +1169,9 @@ More info: https://storybook.js.org/docs/configure/integration/typescript?ref=er
   </div>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
-  <input id="c-2-foundations-brand-colour-and-type-err" class="tg tg-err" type="checkbox" hidden />
-  <input id="c-2-foundations-brand-colour-and-type-info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-2-foundations-brand-colour-and-type-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-3-foundations-brand-colour-and-type-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-3-foundations-brand-colour-and-type-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-3-foundations-brand-colour-and-type-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
   
@@ -991,6 +1269,271 @@ export const Default: StoryObj&lt;typeof Foundations&gt; = {};
   </div>
 </article>
 <article
+  id="pages-industries"
+  class="card 
+  has-error
+  has-info
+  no-story-error
+  no-story-warning
+  
+  no-doc-error"
+  role="listitem"
+  aria-label="Industries">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-err"></span> Industries</h2>
+      <div class="badges">
+        <label for="c-4-pages-industries-err" class="badge err as-toggle">API error</label>
+        <label for="c-4-pages-industries-info" class="badge info as-toggle">1 info</label>
+        <label for="c-4-pages-industries-stories" class="badge ok as-toggle">10 stories</label>
+        
+        
+      </div>
+    </div>
+    <div class="meta" title="./src/stories/Industries.stories.tsx">pages-industries · ./src/stories/Industries.stories.tsx</div>
+    
+    
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  <input id="c-4-pages-industries-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-4-pages-industries-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-4-pages-industries-stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+  
+
+  <div class="panels">
+    
+        <div class="panel panel-err">
+          
+    <div class="note err">
+      <div class="note-title">API error</div>
+      <div class="note-body"><pre><code>We could not detect the component from your story file. Specify meta.component.
+src/stories/Industries.stories.tsx: (14:0)
+&gt; 14 | export default { title: &#39;Pages/Industries&#39;, parameters: { layout: &#39;fullscreen&#39; } } satisfies Meta;
+     | ^
+
+./src/stories/Industries.stories.tsx:
+import type { Meta } from &#39;@storybook/react-vite&#39;;
+import {
+  IndustryBand,
+  IndustryHero,
+  IndustryPage,
+  TeamTile,
+  FlowCard,
+  IndustryTile,
+} from &#39;../landing/IndustryPage&#39;;
+import { FactRow } from &#39;../landing/Solutions&#39;;
+import { FlaggedText } from &#39;../components&#39;;
+import { industries } from &#39;../landing/industries&#39;;
+
+export default { title: &#39;Pages/Industries&#39;, parameters: { layout: &#39;fullscreen&#39; } } satisfies Meta;
+const [docs, policy, voice] = industries;
+export const DocumentIntake = () =&gt; &lt;IndustryPage page={docs} /&gt;;
+export const PolicyTraining = () =&gt; &lt;IndustryPage page={policy} /&gt;;
+export const BrandVoice = () =&gt; &lt;IndustryPage page={voice} /&gt;;
+export const BeyondBanking = () =&gt; (
+  &lt;div className=&quot;lp&quot;&gt;
+    &lt;IndustryBand /&gt;
+  &lt;/div&gt;
+);
+export const Tile = () =&gt; (
+  &lt;div className=&quot;lp&quot;&gt;
+    &lt;IndustryTile page={voice} /&gt;
+  &lt;/div&gt;
+);
+export const Hero = () =&gt; (
+  &lt;div className=&quot;lp ip&quot;&gt;
+    &lt;IndustryHero page={docs} /&gt;
+  &lt;/div&gt;
+);
+export const Team = () =&gt; (
+  &lt;div className=&quot;lp ip&quot;&gt;
+    &lt;TeamTile team={policy.teams[0]} slug={policy.slug} /&gt;
+  &lt;/div&gt;
+);
+export const Flow = () =&gt; (
+  &lt;div className=&quot;lp ip&quot;&gt;
+    &lt;FlowCard page={docs} index={2} /&gt;
+  &lt;/div&gt;
+);
+export const Facts = () =&gt; (
+  &lt;div className=&quot;lp ip&quot;&gt;
+    &lt;div className=&quot;lp-sec lp-sec--ink&quot;&gt;
+      &lt;FactRow facts={voice.facts} /&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+);
+export const Flag = () =&gt; (
+  &lt;p&gt;
+    Use a &lt;FlaggedText&gt;game-changing&lt;/FlaggedText&gt; approach.
+  &lt;/p&gt;
+);
+</code></pre></div>
+    </div>
+        </div>
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
+    </div>
+        </div>
+    
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          <div class="note ok">
+                <div class="row">
+                  <span class="ex-name">Imports</span>
+                </div>
+                <pre><code>import { FactRow } from '../landing/Solutions';
+import { FlaggedText } from '../components';
+import { FlowCard, IndustryBand, IndustryHero, IndustryPage, IndustryTile, TeamTile } from '../landing/IndustryPage';</code></pre>
+              </div>
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Document Intake</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const DocumentIntake = () =&gt; &lt;IndustryPage page={docs} /&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Policy Training</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const PolicyTraining = () =&gt; &lt;IndustryPage page={policy} /&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Brand Voice</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const BrandVoice = () =&gt; &lt;IndustryPage page={voice} /&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Beyond Banking</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const BeyondBanking = () =&gt; (
+  &lt;div className=&quot;lp&quot;&gt;
+    &lt;IndustryBand /&gt;
+  &lt;/div&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Tile</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Tile = () =&gt; (
+  &lt;div className=&quot;lp&quot;&gt;
+    &lt;IndustryTile page={voice} /&gt;
+  &lt;/div&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Hero</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Hero = () =&gt; (
+  &lt;div className=&quot;lp ip&quot;&gt;
+    &lt;IndustryHero page={docs} /&gt;
+  &lt;/div&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Team</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Team = () =&gt; (
+  &lt;div className=&quot;lp ip&quot;&gt;
+    &lt;TeamTile team={policy.teams[0]} slug={policy.slug} /&gt;
+  &lt;/div&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Flow</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Flow = () =&gt; (
+  &lt;div className=&quot;lp ip&quot;&gt;
+    &lt;FlowCard page={docs} index={2} /&gt;
+  &lt;/div&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Facts</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Facts = () =&gt; (
+  &lt;div className=&quot;lp ip&quot;&gt;
+    &lt;div className=&quot;lp-sec lp-sec--ink&quot;&gt;
+      &lt;FactRow facts={voice.facts} /&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Flag</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Flag = () =&gt; (
+  &lt;p&gt;
+    Use a &lt;FlaggedText&gt;game-changing&lt;/FlaggedText&gt; approach.
+  &lt;/p&gt;
+);</code></pre>
+              
+            </div>
+        </div>
+    
+    
+  </div>
+</article>
+<article
   id="data-display-metrics-and-ratings"
   class="card 
   has-error
@@ -1005,9 +1548,9 @@ export const Default: StoryObj&lt;typeof Foundations&gt; = {};
     <div class="title">
       <h2><span class="status-dot dot-err"></span> KpiRow</h2>
       <div class="badges">
-        <label for="c-3-data-display-metrics-and-ratings-err" class="badge err as-toggle">API error</label>
-        <label for="c-3-data-display-metrics-and-ratings-info" class="badge info as-toggle">1 info</label>
-        <label for="c-3-data-display-metrics-and-ratings-stories" class="badge ok as-toggle">3 stories</label>
+        <label for="c-5-data-display-metrics-and-ratings-err" class="badge err as-toggle">API error</label>
+        <label for="c-5-data-display-metrics-and-ratings-info" class="badge info as-toggle">1 info</label>
+        <label for="c-5-data-display-metrics-and-ratings-stories" class="badge ok as-toggle">3 stories</label>
         
         
       </div>
@@ -1019,9 +1562,9 @@ export const Default: StoryObj&lt;typeof Foundations&gt; = {};
   </div>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
-  <input id="c-3-data-display-metrics-and-ratings-err" class="tg tg-err" type="checkbox" hidden />
-  <input id="c-3-data-display-metrics-and-ratings-info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-3-data-display-metrics-and-ratings-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-5-data-display-metrics-and-ratings-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-5-data-display-metrics-and-ratings-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-5-data-display-metrics-and-ratings-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
   
@@ -1175,9 +1718,9 @@ export const Ratings: StoryObj&lt;typeof KpiRow&gt; = {
     <div class="title">
       <h2><span class="status-dot dot-err"></span> Landing</h2>
       <div class="badges">
-        <label for="c-4-pages-landing-err" class="badge err as-toggle">API error</label>
-        <label for="c-4-pages-landing-info" class="badge info as-toggle">1 info</label>
-        <label for="c-4-pages-landing-stories" class="badge ok as-toggle">2 stories</label>
+        <label for="c-6-pages-landing-err" class="badge err as-toggle">API error</label>
+        <label for="c-6-pages-landing-info" class="badge info as-toggle">1 info</label>
+        <label for="c-6-pages-landing-stories" class="badge ok as-toggle">2 stories</label>
         
         
       </div>
@@ -1189,9 +1732,9 @@ export const Ratings: StoryObj&lt;typeof KpiRow&gt; = {
   </div>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
-  <input id="c-4-pages-landing-err" class="tg tg-err" type="checkbox" hidden />
-  <input id="c-4-pages-landing-info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-4-pages-landing-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-6-pages-landing-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-6-pages-landing-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-6-pages-landing-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
   
@@ -1281,9 +1824,9 @@ More info: https://storybook.js.org/docs/configure/integration/typescript?ref=er
     <div class="title">
       <h2><span class="status-dot dot-err"></span> Live</h2>
       <div class="badges">
-        <label for="c-5-components-case-tabs-err" class="badge err as-toggle">API error</label>
-        <label for="c-5-components-case-tabs-info" class="badge info as-toggle">1 info</label>
-        <label for="c-5-components-case-tabs-stories" class="badge ok as-toggle">2 stories</label>
+        <label for="c-7-components-case-tabs-err" class="badge err as-toggle">API error</label>
+        <label for="c-7-components-case-tabs-info" class="badge info as-toggle">1 info</label>
+        <label for="c-7-components-case-tabs-stories" class="badge ok as-toggle">2 stories</label>
         
         
       </div>
@@ -1295,9 +1838,9 @@ More info: https://storybook.js.org/docs/configure/integration/typescript?ref=er
   </div>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
-  <input id="c-5-components-case-tabs-err" class="tg tg-err" type="checkbox" hidden />
-  <input id="c-5-components-case-tabs-info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-5-components-case-tabs-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-7-components-case-tabs-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-7-components-case-tabs-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-7-components-case-tabs-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
   
@@ -1423,9 +1966,9 @@ export const InsideACase: StoryObj&lt;typeof Live&gt; = { args: { items: caseTab
     <div class="title">
       <h2><span class="status-dot dot-err"></span> Mapping</h2>
       <div class="badges">
-        <label for="c-6-workflows-upload-mapping-and-access-err" class="badge err as-toggle">API error</label>
-        <label for="c-6-workflows-upload-mapping-and-access-info" class="badge info as-toggle">1 info</label>
-        <label for="c-6-workflows-upload-mapping-and-access-stories" class="badge ok as-toggle">3 stories</label>
+        <label for="c-8-workflows-upload-mapping-and-access-err" class="badge err as-toggle">API error</label>
+        <label for="c-8-workflows-upload-mapping-and-access-info" class="badge info as-toggle">1 info</label>
+        <label for="c-8-workflows-upload-mapping-and-access-stories" class="badge ok as-toggle">3 stories</label>
         
         
       </div>
@@ -1437,9 +1980,9 @@ export const InsideACase: StoryObj&lt;typeof Live&gt; = { args: { items: caseTab
   </div>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
-  <input id="c-6-workflows-upload-mapping-and-access-err" class="tg tg-err" type="checkbox" hidden />
-  <input id="c-6-workflows-upload-mapping-and-access-info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-6-workflows-upload-mapping-and-access-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-8-workflows-upload-mapping-and-access-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-8-workflows-upload-mapping-and-access-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-8-workflows-upload-mapping-and-access-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
   
@@ -1572,6 +2115,268 @@ export const Permissions: StoryObj&lt;typeof Mapping&gt; = {
   </div>
 </article>
 <article
+  id="components-solutions"
+  class="card 
+  has-error
+  has-info
+  no-story-error
+  no-story-warning
+  
+  no-doc-error"
+  role="listitem"
+  aria-label="Solutions">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-err"></span> Solutions</h2>
+      <div class="badges">
+        <label for="c-9-components-solutions-err" class="badge err as-toggle">API error</label>
+        <label for="c-9-components-solutions-info" class="badge info as-toggle">1 info</label>
+        <label for="c-9-components-solutions-stories" class="badge ok as-toggle">9 stories</label>
+        
+        
+      </div>
+    </div>
+    <div class="meta" title="./src/stories/Solutions.stories.tsx">components-solutions · ./src/stories/Solutions.stories.tsx</div>
+    
+    
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  <input id="c-9-components-solutions-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-9-components-solutions-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-9-components-solutions-stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+  
+
+  <div class="panels">
+    
+        <div class="panel panel-err">
+          
+    <div class="note err">
+      <div class="note-title">API error</div>
+      <div class="note-body"><pre><code>We could not detect the component from your story file. Specify meta.component.
+src/stories/Solutions.stories.tsx: (6:0)
+&gt; 6 | export default { title: &#39;Components/Solutions&#39;, parameters: { layout: &#39;fullscreen&#39; } } satisfies Meta;
+    | ^
+
+./src/stories/Solutions.stories.tsx:
+import type { Meta } from &#39;@storybook/react-vite&#39;;
+import { AuditEvent, BranchBar, CaptureItem, ExtractField, PackFile } from &#39;../components&#39;;
+import { IntakeSection, CaptureSection, TrainingSection, QuizPreview } from &#39;../landing/Solutions&#39;;
+import { copy } from &#39;../landing/content&#39;;
+
+export default { title: &#39;Components/Solutions&#39;, parameters: { layout: &#39;fullscreen&#39; } } satisfies Meta;
+export const ExtractFields = () =&gt; (
+  &lt;div className=&quot;sx-fields&quot;&gt;
+    {([&#39;valid&#39;, &#39;review&#39;] as const).map((state) =&gt; (
+      &lt;ExtractField key={state} state={state} label=&quot;Invoice total&quot; value=&quot;৳ 4,86,200&quot; source=&quot;p.1 · 99%&quot; /&gt;
+    ))}
+  &lt;/div&gt;
+);
+export const Audit = () =&gt; &lt;AuditEvent time=&quot;10:02&quot; event=&quot;Totals reconciled with line items&quot; /&gt;;
+export const QuizOptions = () =&gt; &lt;QuizPreview {...copy.en.training} /&gt;;
+export const CaptureItems = () =&gt; (
+  &lt;div className=&quot;sx-fields&quot;&gt;
+    {([&#39;done&#39;, &#39;missing&#39;, &#39;todo&#39;] as const).map((state, i) =&gt; (
+      &lt;CaptureItem
+        key={state}
+        state={state}
+        title=&quot;Trade licence&quot;
+        meta={[&#39;3 pages · 98%&#39;, &#39;Needed before upload&#39;, &#39;Not scanned&#39;][i]}
+      /&gt;
+    ))}
+  &lt;/div&gt;
+);
+export const PackFiles = () =&gt; (
+  &lt;&gt;
+    &lt;PackFile name=&quot;loan-pack.pdf&quot; meta=&quot;14 pages · contents page&quot; ext=&quot;PDF&quot; /&gt;
+    &lt;PackFile name=&quot;manifest.json&quot; meta=&quot;fields, hashes, checklist&quot; ext=&quot;JSON&quot; /&gt;
+  &lt;/&gt;
+);
+export const BranchBars = () =&gt; (
+  &lt;div className=&quot;sx-panel sx-bars&quot;&gt;
+    &lt;BranchBar branch=&quot;Motijheel&quot; percent={96} /&gt;
+    &lt;BranchBar branch=&quot;Sylhet&quot; percent={54} /&gt;
+  &lt;/div&gt;
+);
+export const Intake = () =&gt; (
+  &lt;div className=&quot;lp&quot;&gt;
+    &lt;IntakeSection t={copy.en} /&gt;
+  &lt;/div&gt;
+);
+export const Capture = () =&gt; (
+  &lt;div className=&quot;lp&quot;&gt;
+    &lt;CaptureSection t={copy.en} /&gt;
+  &lt;/div&gt;
+);
+export const Training = () =&gt; (
+  &lt;div className=&quot;lp&quot;&gt;
+    &lt;TrainingSection t={copy.en} /&gt;
+  &lt;/div&gt;
+);
+</code></pre></div>
+    </div>
+        </div>
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
+    </div>
+        </div>
+    
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          <div class="note ok">
+                <div class="row">
+                  <span class="ex-name">Imports</span>
+                </div>
+                <pre><code>import { AuditEvent, BranchBar, CaptureItem, ExtractField, PackFile } from '../components';
+import { CaptureSection, IntakeSection, QuizPreview, TrainingSection } from '../landing/Solutions';</code></pre>
+              </div>
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Extract Fields</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const ExtractFields = () =&gt; (
+  &lt;div className=&quot;sx-fields&quot;&gt;
+    {([&#39;valid&#39;, &#39;review&#39;] as const).map((state) =&gt; (
+      &lt;ExtractField key={state} state={state} label=&quot;Invoice total&quot; value=&quot;৳ 4,86,200&quot; source=&quot;p.1 · 99%&quot; /&gt;
+    ))}
+  &lt;/div&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Audit</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Audit = () =&gt; &lt;AuditEvent time=&quot;10:02&quot; event=&quot;Totals reconciled with line items&quot; /&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Quiz Options</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const QuizOptions = () =&gt; &lt;QuizPreview {...copy.en.training} /&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Capture Items</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const CaptureItems = () =&gt; (
+  &lt;div className=&quot;sx-fields&quot;&gt;
+    {([&#39;done&#39;, &#39;missing&#39;, &#39;todo&#39;] as const).map((state, i) =&gt; (
+      &lt;CaptureItem
+        key={state}
+        state={state}
+        title=&quot;Trade licence&quot;
+        meta={[&#39;3 pages · 98%&#39;, &#39;Needed before upload&#39;, &#39;Not scanned&#39;][i]}
+      /&gt;
+    ))}
+  &lt;/div&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Pack Files</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const PackFiles = () =&gt; (
+  &lt;&gt;
+    &lt;PackFile name=&quot;loan-pack.pdf&quot; meta=&quot;14 pages · contents page&quot; ext=&quot;PDF&quot; /&gt;
+    &lt;PackFile name=&quot;manifest.json&quot; meta=&quot;fields, hashes, checklist&quot; ext=&quot;JSON&quot; /&gt;
+  &lt;/&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Branch Bars</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const BranchBars = () =&gt; (
+  &lt;div className=&quot;sx-panel sx-bars&quot;&gt;
+    &lt;BranchBar branch=&quot;Motijheel&quot; percent={96} /&gt;
+    &lt;BranchBar branch=&quot;Sylhet&quot; percent={54} /&gt;
+  &lt;/div&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Intake</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Intake = () =&gt; (
+  &lt;div className=&quot;lp&quot;&gt;
+    &lt;IntakeSection t={copy.en} /&gt;
+  &lt;/div&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Capture</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Capture = () =&gt; (
+  &lt;div className=&quot;lp&quot;&gt;
+    &lt;CaptureSection t={copy.en} /&gt;
+  &lt;/div&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Training</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Training = () =&gt; (
+  &lt;div className=&quot;lp&quot;&gt;
+    &lt;TrainingSection t={copy.en} /&gt;
+  &lt;/div&gt;
+);</code></pre>
+              
+            </div>
+        </div>
+    
+    
+  </div>
+</article>
+<article
   id="components-tag"
   class="card 
   has-error
@@ -1586,9 +2391,9 @@ export const Permissions: StoryObj&lt;typeof Mapping&gt; = {
     <div class="title">
       <h2><span class="status-dot dot-err"></span> Tag</h2>
       <div class="badges">
-        <label for="c-7-components-tag-err" class="badge err as-toggle">API error</label>
-        <label for="c-7-components-tag-info" class="badge info as-toggle">1 info</label>
-        <label for="c-7-components-tag-stories" class="badge ok as-toggle">1 story</label>
+        <label for="c-10-components-tag-err" class="badge err as-toggle">API error</label>
+        <label for="c-10-components-tag-info" class="badge info as-toggle">1 info</label>
+        <label for="c-10-components-tag-stories" class="badge ok as-toggle">1 story</label>
         
         
       </div>
@@ -1600,9 +2405,9 @@ export const Permissions: StoryObj&lt;typeof Mapping&gt; = {
   </div>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
-  <input id="c-7-components-tag-err" class="tg tg-err" type="checkbox" hidden />
-  <input id="c-7-components-tag-info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-7-components-tag-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-10-components-tag-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-10-components-tag-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-10-components-tag-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
   
@@ -1679,7 +2484,7 @@ More info: https://storybook.js.org/docs/configure/integration/typescript?ref=er
           <label for="sb-core-common-0034-typescriptwithoutcompilerapierror--toggle" class="group-header">
             <span class="caret">▸</span>
             <span class="group-title">SB_CORE-COMMON_0034 (TypeScriptWithoutCompilerApiError)</span>
-            <span class="group-count">4</span>
+            <span class="group-count">5</span>
           </label>
           <div class="group-cards">
 <article
@@ -1818,14 +2623,292 @@ More info: https://storybook.js.org/docs/configure/integration/typescript?ref=er
   
   no-doc-error"
   role="listitem"
+  aria-label="CheckRow">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-err"></span> CheckRow</h2>
+      <div class="badges">
+        <label for="c-error-1-retail-file-checks-err" class="badge err as-toggle">API error</label>
+        <label for="c-error-1-retail-file-checks-info" class="badge info as-toggle">1 info</label>
+        <label for="c-error-1-retail-file-checks-stories" class="badge ok as-toggle">9 stories</label>
+        
+        
+      </div>
+    </div>
+    <div class="meta" title="./src/stories/Retail.stories.tsx">retail-file-checks · ./src/stories/Retail.stories.tsx</div>
+    
+    
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  <input id="c-error-1-retail-file-checks-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-error-1-retail-file-checks-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-error-1-retail-file-checks-stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+  
+
+  <div class="panels">
+    
+        <div class="panel panel-err">
+          
+    <div class="note err">
+      <div class="note-title">API error</div>
+      <div class="note-body"><pre><code>Storybook found TypeScript 7.0.2 as the `typescript` package. TypeScript 7 does not include the compiler API that Storybook uses to read your component types for Controls and the Docs args table.
+
+If package.json has no `typescript` entry, your package manager installed TypeScript 7 for Storybook&#39;s peer dependency. Add `typescript@^6` to the devDependencies in package.json.
+
+If your project uses TypeScript 7, install TypeScript 7 and TypeScript 6 side by side. In package.json, replace the `typescript` entry in devDependencies with these two entries:
+
+  &quot;@typescript/native&quot;: &quot;npm:typescript@^7.0.2&quot;,
+  &quot;typescript&quot;: &quot;npm:@typescript/typescript6@^6.0.2&quot;
+
+`tsc` stays on TypeScript 7, and the `typescript` package is TypeScript 6. Both entries are necessary.
+
+Then install dependencies and restart Storybook.
+
+More info: https://storybook.js.org/docs/configure/integration/typescript?ref=error#typescript-7
+</code></pre></div>
+    </div>
+        </div>
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
+    </div>
+        </div>
+    
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          <div class="note ok">
+                <div class="row">
+                  <span class="ex-name">Imports</span>
+                </div>
+                <pre><code>import {
+  AddressBar,
+  ChecklistItem,
+  CheckRow,
+  ConsentField,
+  CoverageBars,
+  ExportFileCard,
+  FileStatus,
+  MobileButton,
+  MonthDots,
+  OfferCard,
+  ProductCard,
+  RetailQueueRow,
+} from '../components';</code></pre>
+              </div>
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Pass</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Pass = () =&gt; (
+  &lt;CheckRow
+    title=&quot;Matches the Bengal Ledger CSV format&quot;
+    detail=&quot;Expected columns and date format · 1,486 rows&quot;
+    status=&quot;pass&quot;
+  /&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Review</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Review = () =&gt; (
+  &lt;CheckRow
+    title=&quot;Fewer SMS in August&quot;
+    detail=&quot;SMS on 14 of 31 days · phone change, or messages deleted&quot;
+    status=&quot;warn&quot;
+  /&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Fail</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Fail = () =&gt; (
+  &lt;CheckRow
+    title=&quot;File seen on another application&quot;
+    detail=&quot;Same file hash as LN-R-26-0917&quot;
+    status=&quot;fail&quot;
+  /&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">B2 · File checks</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const BankFileChecks = () =&gt; (
+  &lt;div style={{ width: 640, display: &#39;grid&#39;, gap: 12 }}&gt;
+    &lt;FileStatus pass={6} review={1} /&gt;
+    &lt;div style={{ background: &#39;#fff&#39;, padding: &#39;4px 16px&#39;, borderRadius: 4 }}&gt;
+      &lt;CheckRow title=&quot;Matches the Bengal Ledger CSV format&quot; detail=&quot;Expected columns and date format · 1,486 rows&quot; /&gt;
+      &lt;CheckRow title=&quot;Covers the 12 months asked for&quot; detail=&quot;1 Jan to 31 Dec 2026&quot; /&gt;
+      &lt;CheckRow title=&quot;Salary matches the bank statement&quot; detail=&quot;6 of 6 overlapping months within 1%&quot; /&gt;
+      &lt;CheckRow title=&quot;No sign the file was edited&quot; detail=&quot;Row order, running totals and timestamps agree&quot; /&gt;
+      &lt;CheckRow title=&quot;Not seen on another application&quot; detail=&quot;File hash checked against 2,184 earlier files&quot; /&gt;
+      &lt;CheckRow title=&quot;Phone number matches the applicant&quot; detail=&quot;Same number as on the NID check&quot; /&gt;
+      &lt;CheckRow status=&quot;warn&quot; title=&quot;Fewer SMS in August&quot; detail=&quot;SMS on 14 of 31 days · phone change, or messages deleted&quot; /&gt;
+    &lt;/div&gt;
+    &lt;CoverageBars months={coverage} /&gt;
+  &lt;/div&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">B1 · Retail queue rows</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Queue = () =&gt; (
+  &lt;div role=&quot;table&quot; style={{ width: 860 }}&gt;
+    &lt;RetailQueueRow id=&quot;LN-R-26-1182&quot; applicant=&quot;Nusrat Jahan&quot; product=&quot;Wedding loan&quot; amount=&quot;৳1,50,000&quot; file=&quot;review&quot; sent=&quot;2 h ago&quot; /&gt;
+    &lt;RetailQueueRow id=&quot;LN-R-26-1179&quot; applicant=&quot;Arif Hossain&quot; product=&quot;Personal loan&quot; amount=&quot;৳80,000&quot; file=&quot;checked&quot; sent=&quot;5 h ago&quot; /&gt;
+    &lt;RetailQueueRow id=&quot;LN-R-26-1174&quot; applicant=&quot;Farzana Akter&quot; product=&quot;Travel loan&quot; amount=&quot;৳2,00,000&quot; file=&quot;none&quot; sent=&quot;Yesterday&quot; /&gt;
+    &lt;RetailQueueRow id=&quot;LN-R-26-1170&quot; applicant=&quot;Mahmud Karim&quot; product=&quot;Education loan&quot; amount=&quot;৳1,20,000&quot; file=&quot;reading&quot; sent=&quot;Yesterday&quot; /&gt;
+  &lt;/div&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">R1 · Choose a loan</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const ApplicantChooseLoan = function R1() {
+  const [pick, setPick] = useState(0);
+  return (
+    &lt;div style={phone}&gt;
+      &lt;AddressBar /&gt;
+      &lt;ProductCard name=&quot;Wedding loan&quot; amount=&quot;Up to ৳3,00,000 · 6 to 18 months&quot; rate=&quot;9.5%&quot; note=&quot;Lower rate with a Bengal Ledger export&quot; selected={pick === 0} onSelect={() =&gt; setPick(0)} /&gt;
+      &lt;ProductCard name=&quot;Personal loan&quot; amount=&quot;Up to ৳5,00,000 · 12 to 36 months&quot; rate=&quot;11%&quot; selected={pick === 1} onSelect={() =&gt; setPick(1)} /&gt;
+      &lt;MobileButton&gt;Continue&lt;/MobileButton&gt;
+    &lt;/div&gt;
+  );
+};</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">R2 · Documents</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const ApplicantDocuments = () =&gt; (
+  &lt;div style={phone}&gt;
+    &lt;AddressBar /&gt;
+    &lt;div style={{ background: &#39;#fff&#39;, padding: &#39;0 14px&#39;, borderRadius: 6 }}&gt;
+      &lt;ChecklistItem title=&quot;NID, front and back&quot; detail=&quot;Photo or PDF&quot; state=&quot;added&quot; /&gt;
+      &lt;ChecklistItem title=&quot;Selfie&quot; detail=&quot;Matched to the NID photo&quot; state=&quot;added&quot; /&gt;
+      &lt;ChecklistItem title=&quot;Salary statement, 6 months&quot; detail=&quot;PDF from your bank&quot; /&gt;
+      &lt;ChecklistItem title=&quot;Bengal Ledger export&quot; detail=&quot;CSV, up to 12 months · lowers the rate&quot; state=&quot;optional&quot; /&gt;
+      &lt;ChecklistItem title=&quot;What the loan is for&quot; detail=&quot;Optional · a venue booking, admission letter or quote&quot; state=&quot;optional&quot; /&gt;
+    &lt;/div&gt;
+    &lt;MobileButton&gt;Continue&lt;/MobileButton&gt;
+  &lt;/div&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">R4 · Check the file before sending</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const ApplicantUpload = () =&gt; (
+  &lt;div style={phone}&gt;
+    &lt;AddressBar /&gt;
+    &lt;ExportFileCard name=&quot;bengal-ledger-2026.csv&quot; size=&quot;412 KB&quot; rows={1486} onReplace={() =&gt; {}} /&gt;
+    &lt;div style={{ background: &#39;#0e1a27&#39;, color: &#39;#fff&#39;, padding: 14, borderRadius: 6, display: &#39;grid&#39;, gap: 8 }}&gt;
+      &lt;small style={{ font: &#39;400 9px/1 var(--la-mono)&#39;, color: &#39;#7fd3dc&#39; }}&gt;JAN – DEC 2026 · READ ON THIS PHONE&lt;/small&gt;
+      &lt;b style={{ fontSize: 18 }}&gt;12 months&lt;/b&gt;
+      &lt;CoverageBars months={coverage} dark /&gt;
+    &lt;/div&gt;
+    &lt;div style={{ background: &#39;#fff&#39;, padding: &#39;0 14px&#39;, borderRadius: 6 }}&gt;
+      &lt;ConsentField label=&quot;Every row in the file&quot; detail=&quot;As Bengal Ledger exported it&quot; /&gt;
+      &lt;ConsentField label=&quot;Monthly totals worked out from it&quot; detail=&quot;Money in and out, spending groups&quot; /&gt;
+      &lt;ConsentField label=&quot;Your SMS inbox&quot; detail=&quot;Only the file you upload is sent&quot; shared={false} /&gt;
+    &lt;/div&gt;
+    &lt;MobileButton&gt;Send with my application&lt;/MobileButton&gt;
+    &lt;MobileButton variant=&quot;link&quot;&gt;Choose another file&lt;/MobileButton&gt;
+  &lt;/div&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">R6 · Offer</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const ApplicantOffer = () =&gt; (
+  &lt;div style={phone}&gt;
+    &lt;AddressBar /&gt;
+    &lt;OfferCard amount=&quot;৳1,50,000&quot; rate=&quot;9.5%&quot; months={12} monthly=&quot;৳13,152&quot; /&gt;
+    &lt;div style={{ background: &#39;#fff&#39;, padding: 14, borderRadius: 6, display: &#39;grid&#39;, gap: 14 }}&gt;
+      &lt;MonthDots label=&quot;Salary arrived on time&quot; months={months.map(() =&gt; true)} /&gt;
+      &lt;MonthDots label=&quot;Bills paid on time&quot; months={months.map((_, i) =&gt; i !== 7)} /&gt;
+    &lt;/div&gt;
+    &lt;MobileButton&gt;Accept and read the agreement&lt;/MobileButton&gt;
+    &lt;MobileButton variant=&quot;link&quot;&gt;Change amount&lt;/MobileButton&gt;
+  &lt;/div&gt;
+);</code></pre>
+              
+            </div>
+        </div>
+    
+    
+  </div>
+</article>
+<article
+  
+  class="card 
+  has-error
+  has-info
+  no-story-error
+  no-story-warning
+  
+  no-doc-error"
+  role="listitem"
   aria-label="CibClass">
   <div class="head">
     <div class="title">
       <h2><span class="status-dot dot-err"></span> CibClass</h2>
       <div class="badges">
-        <label for="c-error-1-components-cib-class-err" class="badge err as-toggle">API error</label>
-        <label for="c-error-1-components-cib-class-info" class="badge info as-toggle">1 info</label>
-        <label for="c-error-1-components-cib-class-stories" class="badge ok as-toggle">1 story</label>
+        <label for="c-error-2-components-cib-class-err" class="badge err as-toggle">API error</label>
+        <label for="c-error-2-components-cib-class-info" class="badge info as-toggle">1 info</label>
+        <label for="c-error-2-components-cib-class-stories" class="badge ok as-toggle">1 story</label>
         
         
       </div>
@@ -1837,9 +2920,9 @@ More info: https://storybook.js.org/docs/configure/integration/typescript?ref=er
   </div>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
-  <input id="c-error-1-components-cib-class-err" class="tg tg-err" type="checkbox" hidden />
-  <input id="c-error-1-components-cib-class-info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-error-1-components-cib-class-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-error-2-components-cib-class-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-error-2-components-cib-class-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-error-2-components-cib-class-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
   
@@ -1923,9 +3006,9 @@ More info: https://storybook.js.org/docs/configure/integration/typescript?ref=er
     <div class="title">
       <h2><span class="status-dot dot-err"></span> Landing</h2>
       <div class="badges">
-        <label for="c-error-2-pages-landing-err" class="badge err as-toggle">API error</label>
-        <label for="c-error-2-pages-landing-info" class="badge info as-toggle">1 info</label>
-        <label for="c-error-2-pages-landing-stories" class="badge ok as-toggle">2 stories</label>
+        <label for="c-error-3-pages-landing-err" class="badge err as-toggle">API error</label>
+        <label for="c-error-3-pages-landing-info" class="badge info as-toggle">1 info</label>
+        <label for="c-error-3-pages-landing-stories" class="badge ok as-toggle">2 stories</label>
         
         
       </div>
@@ -1937,9 +3020,9 @@ More info: https://storybook.js.org/docs/configure/integration/typescript?ref=er
   </div>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
-  <input id="c-error-2-pages-landing-err" class="tg tg-err" type="checkbox" hidden />
-  <input id="c-error-2-pages-landing-info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-error-2-pages-landing-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-error-3-pages-landing-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-error-3-pages-landing-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-error-3-pages-landing-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
   
@@ -2029,9 +3112,9 @@ More info: https://storybook.js.org/docs/configure/integration/typescript?ref=er
     <div class="title">
       <h2><span class="status-dot dot-err"></span> Tag</h2>
       <div class="badges">
-        <label for="c-error-3-components-tag-err" class="badge err as-toggle">API error</label>
-        <label for="c-error-3-components-tag-info" class="badge info as-toggle">1 info</label>
-        <label for="c-error-3-components-tag-stories" class="badge ok as-toggle">1 story</label>
+        <label for="c-error-4-components-tag-err" class="badge err as-toggle">API error</label>
+        <label for="c-error-4-components-tag-info" class="badge info as-toggle">1 info</label>
+        <label for="c-error-4-components-tag-stories" class="badge ok as-toggle">1 story</label>
         
         
       </div>
@@ -2043,9 +3126,9 @@ More info: https://storybook.js.org/docs/configure/integration/typescript?ref=er
   </div>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
-  <input id="c-error-3-components-tag-err" class="tg tg-err" type="checkbox" hidden />
-  <input id="c-error-3-components-tag-info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-error-3-components-tag-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-error-4-components-tag-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-error-4-components-tag-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-error-4-components-tag-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
   
@@ -2719,6 +3802,543 @@ export const Permissions: StoryObj&lt;typeof Mapping&gt; = {
               <pre><code>const Permissions = () =&gt; (
   &lt;div style={{ display: &#39;flex&#39;, flexWrap: &#39;wrap&#39;, gap: 24, background: &#39;#fff&#39;, padding: 16 }}&gt;
     &lt;PermissionCell access=&quot;full&quot; color=&quot;#1a7f52&quot; /&gt;&lt;PermissionCell access=&quot;scoped&quot; color=&quot;#c98a14&quot; /&gt;&lt;PermissionCell access=&quot;none&quot; /&gt;
+  &lt;/div&gt;
+);</code></pre>
+              
+            </div>
+        </div>
+    
+    
+  </div>
+</article></div>
+        </section>
+      
+        <section class="group">
+          <input id="no-component-found-toggle" class="group-tg" type="checkbox" hidden />
+          <label for="no-component-found-toggle" class="group-header">
+            <span class="caret">▸</span>
+            <span class="group-title">No component found</span>
+            <span class="group-count">2</span>
+          </label>
+          <div class="group-cards">
+<article
+  
+  class="card 
+  has-error
+  has-info
+  no-story-error
+  no-story-warning
+  
+  no-doc-error"
+  role="listitem"
+  aria-label="Industries">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-err"></span> Industries</h2>
+      <div class="badges">
+        <label for="c-error-0-pages-industries-err" class="badge err as-toggle">API error</label>
+        <label for="c-error-0-pages-industries-info" class="badge info as-toggle">1 info</label>
+        <label for="c-error-0-pages-industries-stories" class="badge ok as-toggle">10 stories</label>
+        
+        
+      </div>
+    </div>
+    <div class="meta" title="./src/stories/Industries.stories.tsx">pages-industries · ./src/stories/Industries.stories.tsx</div>
+    
+    
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  <input id="c-error-0-pages-industries-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-error-0-pages-industries-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-error-0-pages-industries-stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+  
+
+  <div class="panels">
+    
+        <div class="panel panel-err">
+          
+    <div class="note err">
+      <div class="note-title">API error</div>
+      <div class="note-body"><pre><code>We could not detect the component from your story file. Specify meta.component.
+src/stories/Industries.stories.tsx: (14:0)
+&gt; 14 | export default { title: &#39;Pages/Industries&#39;, parameters: { layout: &#39;fullscreen&#39; } } satisfies Meta;
+     | ^
+
+./src/stories/Industries.stories.tsx:
+import type { Meta } from &#39;@storybook/react-vite&#39;;
+import {
+  IndustryBand,
+  IndustryHero,
+  IndustryPage,
+  TeamTile,
+  FlowCard,
+  IndustryTile,
+} from &#39;../landing/IndustryPage&#39;;
+import { FactRow } from &#39;../landing/Solutions&#39;;
+import { FlaggedText } from &#39;../components&#39;;
+import { industries } from &#39;../landing/industries&#39;;
+
+export default { title: &#39;Pages/Industries&#39;, parameters: { layout: &#39;fullscreen&#39; } } satisfies Meta;
+const [docs, policy, voice] = industries;
+export const DocumentIntake = () =&gt; &lt;IndustryPage page={docs} /&gt;;
+export const PolicyTraining = () =&gt; &lt;IndustryPage page={policy} /&gt;;
+export const BrandVoice = () =&gt; &lt;IndustryPage page={voice} /&gt;;
+export const BeyondBanking = () =&gt; (
+  &lt;div className=&quot;lp&quot;&gt;
+    &lt;IndustryBand /&gt;
+  &lt;/div&gt;
+);
+export const Tile = () =&gt; (
+  &lt;div className=&quot;lp&quot;&gt;
+    &lt;IndustryTile page={voice} /&gt;
+  &lt;/div&gt;
+);
+export const Hero = () =&gt; (
+  &lt;div className=&quot;lp ip&quot;&gt;
+    &lt;IndustryHero page={docs} /&gt;
+  &lt;/div&gt;
+);
+export const Team = () =&gt; (
+  &lt;div className=&quot;lp ip&quot;&gt;
+    &lt;TeamTile team={policy.teams[0]} slug={policy.slug} /&gt;
+  &lt;/div&gt;
+);
+export const Flow = () =&gt; (
+  &lt;div className=&quot;lp ip&quot;&gt;
+    &lt;FlowCard page={docs} index={2} /&gt;
+  &lt;/div&gt;
+);
+export const Facts = () =&gt; (
+  &lt;div className=&quot;lp ip&quot;&gt;
+    &lt;div className=&quot;lp-sec lp-sec--ink&quot;&gt;
+      &lt;FactRow facts={voice.facts} /&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+);
+export const Flag = () =&gt; (
+  &lt;p&gt;
+    Use a &lt;FlaggedText&gt;game-changing&lt;/FlaggedText&gt; approach.
+  &lt;/p&gt;
+);
+</code></pre></div>
+    </div>
+        </div>
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
+    </div>
+        </div>
+    
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          <div class="note ok">
+                <div class="row">
+                  <span class="ex-name">Imports</span>
+                </div>
+                <pre><code>import { FactRow } from '../landing/Solutions';
+import { FlaggedText } from '../components';
+import { FlowCard, IndustryBand, IndustryHero, IndustryPage, IndustryTile, TeamTile } from '../landing/IndustryPage';</code></pre>
+              </div>
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Document Intake</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const DocumentIntake = () =&gt; &lt;IndustryPage page={docs} /&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Policy Training</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const PolicyTraining = () =&gt; &lt;IndustryPage page={policy} /&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Brand Voice</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const BrandVoice = () =&gt; &lt;IndustryPage page={voice} /&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Beyond Banking</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const BeyondBanking = () =&gt; (
+  &lt;div className=&quot;lp&quot;&gt;
+    &lt;IndustryBand /&gt;
+  &lt;/div&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Tile</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Tile = () =&gt; (
+  &lt;div className=&quot;lp&quot;&gt;
+    &lt;IndustryTile page={voice} /&gt;
+  &lt;/div&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Hero</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Hero = () =&gt; (
+  &lt;div className=&quot;lp ip&quot;&gt;
+    &lt;IndustryHero page={docs} /&gt;
+  &lt;/div&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Team</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Team = () =&gt; (
+  &lt;div className=&quot;lp ip&quot;&gt;
+    &lt;TeamTile team={policy.teams[0]} slug={policy.slug} /&gt;
+  &lt;/div&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Flow</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Flow = () =&gt; (
+  &lt;div className=&quot;lp ip&quot;&gt;
+    &lt;FlowCard page={docs} index={2} /&gt;
+  &lt;/div&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Facts</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Facts = () =&gt; (
+  &lt;div className=&quot;lp ip&quot;&gt;
+    &lt;div className=&quot;lp-sec lp-sec--ink&quot;&gt;
+      &lt;FactRow facts={voice.facts} /&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Flag</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Flag = () =&gt; (
+  &lt;p&gt;
+    Use a &lt;FlaggedText&gt;game-changing&lt;/FlaggedText&gt; approach.
+  &lt;/p&gt;
+);</code></pre>
+              
+            </div>
+        </div>
+    
+    
+  </div>
+</article>
+<article
+  
+  class="card 
+  has-error
+  has-info
+  no-story-error
+  no-story-warning
+  
+  no-doc-error"
+  role="listitem"
+  aria-label="Solutions">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-err"></span> Solutions</h2>
+      <div class="badges">
+        <label for="c-error-1-components-solutions-err" class="badge err as-toggle">API error</label>
+        <label for="c-error-1-components-solutions-info" class="badge info as-toggle">1 info</label>
+        <label for="c-error-1-components-solutions-stories" class="badge ok as-toggle">9 stories</label>
+        
+        
+      </div>
+    </div>
+    <div class="meta" title="./src/stories/Solutions.stories.tsx">components-solutions · ./src/stories/Solutions.stories.tsx</div>
+    
+    
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  <input id="c-error-1-components-solutions-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-error-1-components-solutions-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-error-1-components-solutions-stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+  
+
+  <div class="panels">
+    
+        <div class="panel panel-err">
+          
+    <div class="note err">
+      <div class="note-title">API error</div>
+      <div class="note-body"><pre><code>We could not detect the component from your story file. Specify meta.component.
+src/stories/Solutions.stories.tsx: (6:0)
+&gt; 6 | export default { title: &#39;Components/Solutions&#39;, parameters: { layout: &#39;fullscreen&#39; } } satisfies Meta;
+    | ^
+
+./src/stories/Solutions.stories.tsx:
+import type { Meta } from &#39;@storybook/react-vite&#39;;
+import { AuditEvent, BranchBar, CaptureItem, ExtractField, PackFile } from &#39;../components&#39;;
+import { IntakeSection, CaptureSection, TrainingSection, QuizPreview } from &#39;../landing/Solutions&#39;;
+import { copy } from &#39;../landing/content&#39;;
+
+export default { title: &#39;Components/Solutions&#39;, parameters: { layout: &#39;fullscreen&#39; } } satisfies Meta;
+export const ExtractFields = () =&gt; (
+  &lt;div className=&quot;sx-fields&quot;&gt;
+    {([&#39;valid&#39;, &#39;review&#39;] as const).map((state) =&gt; (
+      &lt;ExtractField key={state} state={state} label=&quot;Invoice total&quot; value=&quot;৳ 4,86,200&quot; source=&quot;p.1 · 99%&quot; /&gt;
+    ))}
+  &lt;/div&gt;
+);
+export const Audit = () =&gt; &lt;AuditEvent time=&quot;10:02&quot; event=&quot;Totals reconciled with line items&quot; /&gt;;
+export const QuizOptions = () =&gt; &lt;QuizPreview {...copy.en.training} /&gt;;
+export const CaptureItems = () =&gt; (
+  &lt;div className=&quot;sx-fields&quot;&gt;
+    {([&#39;done&#39;, &#39;missing&#39;, &#39;todo&#39;] as const).map((state, i) =&gt; (
+      &lt;CaptureItem
+        key={state}
+        state={state}
+        title=&quot;Trade licence&quot;
+        meta={[&#39;3 pages · 98%&#39;, &#39;Needed before upload&#39;, &#39;Not scanned&#39;][i]}
+      /&gt;
+    ))}
+  &lt;/div&gt;
+);
+export const PackFiles = () =&gt; (
+  &lt;&gt;
+    &lt;PackFile name=&quot;loan-pack.pdf&quot; meta=&quot;14 pages · contents page&quot; ext=&quot;PDF&quot; /&gt;
+    &lt;PackFile name=&quot;manifest.json&quot; meta=&quot;fields, hashes, checklist&quot; ext=&quot;JSON&quot; /&gt;
+  &lt;/&gt;
+);
+export const BranchBars = () =&gt; (
+  &lt;div className=&quot;sx-panel sx-bars&quot;&gt;
+    &lt;BranchBar branch=&quot;Motijheel&quot; percent={96} /&gt;
+    &lt;BranchBar branch=&quot;Sylhet&quot; percent={54} /&gt;
+  &lt;/div&gt;
+);
+export const Intake = () =&gt; (
+  &lt;div className=&quot;lp&quot;&gt;
+    &lt;IntakeSection t={copy.en} /&gt;
+  &lt;/div&gt;
+);
+export const Capture = () =&gt; (
+  &lt;div className=&quot;lp&quot;&gt;
+    &lt;CaptureSection t={copy.en} /&gt;
+  &lt;/div&gt;
+);
+export const Training = () =&gt; (
+  &lt;div className=&quot;lp&quot;&gt;
+    &lt;TrainingSection t={copy.en} /&gt;
+  &lt;/div&gt;
+);
+</code></pre></div>
+    </div>
+        </div>
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
+    </div>
+        </div>
+    
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          <div class="note ok">
+                <div class="row">
+                  <span class="ex-name">Imports</span>
+                </div>
+                <pre><code>import { AuditEvent, BranchBar, CaptureItem, ExtractField, PackFile } from '../components';
+import { CaptureSection, IntakeSection, QuizPreview, TrainingSection } from '../landing/Solutions';</code></pre>
+              </div>
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Extract Fields</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const ExtractFields = () =&gt; (
+  &lt;div className=&quot;sx-fields&quot;&gt;
+    {([&#39;valid&#39;, &#39;review&#39;] as const).map((state) =&gt; (
+      &lt;ExtractField key={state} state={state} label=&quot;Invoice total&quot; value=&quot;৳ 4,86,200&quot; source=&quot;p.1 · 99%&quot; /&gt;
+    ))}
+  &lt;/div&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Audit</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Audit = () =&gt; &lt;AuditEvent time=&quot;10:02&quot; event=&quot;Totals reconciled with line items&quot; /&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Quiz Options</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const QuizOptions = () =&gt; &lt;QuizPreview {...copy.en.training} /&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Capture Items</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const CaptureItems = () =&gt; (
+  &lt;div className=&quot;sx-fields&quot;&gt;
+    {([&#39;done&#39;, &#39;missing&#39;, &#39;todo&#39;] as const).map((state, i) =&gt; (
+      &lt;CaptureItem
+        key={state}
+        state={state}
+        title=&quot;Trade licence&quot;
+        meta={[&#39;3 pages · 98%&#39;, &#39;Needed before upload&#39;, &#39;Not scanned&#39;][i]}
+      /&gt;
+    ))}
+  &lt;/div&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Pack Files</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const PackFiles = () =&gt; (
+  &lt;&gt;
+    &lt;PackFile name=&quot;loan-pack.pdf&quot; meta=&quot;14 pages · contents page&quot; ext=&quot;PDF&quot; /&gt;
+    &lt;PackFile name=&quot;manifest.json&quot; meta=&quot;fields, hashes, checklist&quot; ext=&quot;JSON&quot; /&gt;
+  &lt;/&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Branch Bars</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const BranchBars = () =&gt; (
+  &lt;div className=&quot;sx-panel sx-bars&quot;&gt;
+    &lt;BranchBar branch=&quot;Motijheel&quot; percent={96} /&gt;
+    &lt;BranchBar branch=&quot;Sylhet&quot; percent={54} /&gt;
+  &lt;/div&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Intake</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Intake = () =&gt; (
+  &lt;div className=&quot;lp&quot;&gt;
+    &lt;IntakeSection t={copy.en} /&gt;
+  &lt;/div&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Capture</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Capture = () =&gt; (
+  &lt;div className=&quot;lp&quot;&gt;
+    &lt;CaptureSection t={copy.en} /&gt;
+  &lt;/div&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Training</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Training = () =&gt; (
+  &lt;div className=&quot;lp&quot;&gt;
+    &lt;TrainingSection t={copy.en} /&gt;
   &lt;/div&gt;
 );</code></pre>
               

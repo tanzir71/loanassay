@@ -102,6 +102,7 @@ export function regional(region: Region) {
   const t = structuredClone(copy.en);
   const [how, evidence, screens, setup, roadmap] = pack.nav;
   t.nav = {
+    ...t.nav,
     how,
     evidence,
     screens,
@@ -210,6 +211,6 @@ Keep all data and models on premises. Wait for an answer after each step.
 3. Enroll two administrators and separate makers from checkers. Never ask me to paste secrets.
 4. Map our LOS fields and review sample identifiers (${business}, ${tax}, ${id}) and ${bureau} reports with our local team. These are examples, not configured integrations.
 5. Check currency, local thresholds and retention with the bank. The sample scorecard uses Bangladesh data. List implementation gaps before any pilot.
-6. Run three synthetic cases with outbound sync off, then inspect the audit trail.`;
+6. Keep connectors and model services off. Use Bulk import and its template to create three synthetic cases. Check duplicate IDs, export the queue CSV and review JSON, reconcile manually and inspect the audit trail. Document the same steps for connector outages.`;
   return { t, promptText, localName, amount };
 }

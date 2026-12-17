@@ -93,6 +93,64 @@
       ],
       "import": "import { CibClass } from '../components';"
     },
+    "components-solutions": {
+      "id": "components-solutions",
+      "path": "./src/stories/Solutions.stories.tsx",
+      "name": "Solutions",
+      "jsDocTags": {},
+      "error": {
+        "name": "No component found",
+        "message": "We could not detect the component from your story file. Specify meta.component.\nsrc/stories/Solutions.stories.tsx: (6:0)\n> 6 | export default { title: 'Components/Solutions', parameters: { layout: 'fullscreen' } } satisfies Meta;\n    | ^\n\n./src/stories/Solutions.stories.tsx:\nimport type { Meta } from '@storybook/react-vite';\nimport { AuditEvent, BranchBar, CaptureItem, ExtractField, PackFile } from '../components';\nimport { IntakeSection, CaptureSection, TrainingSection, QuizPreview } from '../landing/Solutions';\nimport { copy } from '../landing/content';\n\nexport default { title: 'Components/Solutions', parameters: { layout: 'fullscreen' } } satisfies Meta;\nexport const ExtractFields = () => (\n  <div className=\"sx-fields\">\n    {(['valid', 'review'] as const).map((state) => (\n      <ExtractField key={state} state={state} label=\"Invoice total\" value=\"৳ 4,86,200\" source=\"p.1 · 99%\" />\n    ))}\n  </div>\n);\nexport const Audit = () => <AuditEvent time=\"10:02\" event=\"Totals reconciled with line items\" />;\nexport const QuizOptions = () => <QuizPreview {...copy.en.training} />;\nexport const CaptureItems = () => (\n  <div className=\"sx-fields\">\n    {(['done', 'missing', 'todo'] as const).map((state, i) => (\n      <CaptureItem\n        key={state}\n        state={state}\n        title=\"Trade licence\"\n        meta={['3 pages · 98%', 'Needed before upload', 'Not scanned'][i]}\n      />\n    ))}\n  </div>\n);\nexport const PackFiles = () => (\n  <>\n    <PackFile name=\"loan-pack.pdf\" meta=\"14 pages · contents page\" ext=\"PDF\" />\n    <PackFile name=\"manifest.json\" meta=\"fields, hashes, checklist\" ext=\"JSON\" />\n  </>\n);\nexport const BranchBars = () => (\n  <div className=\"sx-panel sx-bars\">\n    <BranchBar branch=\"Motijheel\" percent={96} />\n    <BranchBar branch=\"Sylhet\" percent={54} />\n  </div>\n);\nexport const Intake = () => (\n  <div className=\"lp\">\n    <IntakeSection t={copy.en} />\n  </div>\n);\nexport const Capture = () => (\n  <div className=\"lp\">\n    <CaptureSection t={copy.en} />\n  </div>\n);\nexport const Training = () => (\n  <div className=\"lp\">\n    <TrainingSection t={copy.en} />\n  </div>\n);\n"
+      },
+      "stories": [
+        {
+          "id": "components-solutions--extract-fields",
+          "name": "Extract Fields",
+          "snippet": "const ExtractFields = () => (\n  <div className=\"sx-fields\">\n    {(['valid', 'review'] as const).map((state) => (\n      <ExtractField key={state} state={state} label=\"Invoice total\" value=\"৳ 4,86,200\" source=\"p.1 · 99%\" />\n    ))}\n  </div>\n);"
+        },
+        {
+          "id": "components-solutions--audit",
+          "name": "Audit",
+          "snippet": "const Audit = () => <AuditEvent time=\"10:02\" event=\"Totals reconciled with line items\" />;"
+        },
+        {
+          "id": "components-solutions--quiz-options",
+          "name": "Quiz Options",
+          "snippet": "const QuizOptions = () => <QuizPreview {...copy.en.training} />;"
+        },
+        {
+          "id": "components-solutions--capture-items",
+          "name": "Capture Items",
+          "snippet": "const CaptureItems = () => (\n  <div className=\"sx-fields\">\n    {(['done', 'missing', 'todo'] as const).map((state, i) => (\n      <CaptureItem\n        key={state}\n        state={state}\n        title=\"Trade licence\"\n        meta={['3 pages · 98%', 'Needed before upload', 'Not scanned'][i]}\n      />\n    ))}\n  </div>\n);"
+        },
+        {
+          "id": "components-solutions--pack-files",
+          "name": "Pack Files",
+          "snippet": "const PackFiles = () => (\n  <>\n    <PackFile name=\"loan-pack.pdf\" meta=\"14 pages · contents page\" ext=\"PDF\" />\n    <PackFile name=\"manifest.json\" meta=\"fields, hashes, checklist\" ext=\"JSON\" />\n  </>\n);"
+        },
+        {
+          "id": "components-solutions--branch-bars",
+          "name": "Branch Bars",
+          "snippet": "const BranchBars = () => (\n  <div className=\"sx-panel sx-bars\">\n    <BranchBar branch=\"Motijheel\" percent={96} />\n    <BranchBar branch=\"Sylhet\" percent={54} />\n  </div>\n);"
+        },
+        {
+          "id": "components-solutions--intake",
+          "name": "Intake",
+          "snippet": "const Intake = () => (\n  <div className=\"lp\">\n    <IntakeSection t={copy.en} />\n  </div>\n);"
+        },
+        {
+          "id": "components-solutions--capture",
+          "name": "Capture",
+          "snippet": "const Capture = () => (\n  <div className=\"lp\">\n    <CaptureSection t={copy.en} />\n  </div>\n);"
+        },
+        {
+          "id": "components-solutions--training",
+          "name": "Training",
+          "snippet": "const Training = () => (\n  <div className=\"lp\">\n    <TrainingSection t={copy.en} />\n  </div>\n);"
+        }
+      ],
+      "import": "import { AuditEvent, BranchBar, CaptureItem, ExtractField, PackFile } from '../components';\nimport { CaptureSection, IntakeSection, QuizPreview, TrainingSection } from '../landing/Solutions';"
+    },
     "components-tag": {
       "id": "components-tag",
       "path": "./src/stories/Tag.stories.tsx",
@@ -167,6 +225,69 @@
       ],
       "import": "import { DropZone, FieldMappingRow, PermissionCell } from '../components';"
     },
+    "pages-industries": {
+      "id": "pages-industries",
+      "path": "./src/stories/Industries.stories.tsx",
+      "name": "Industries",
+      "jsDocTags": {},
+      "error": {
+        "name": "No component found",
+        "message": "We could not detect the component from your story file. Specify meta.component.\nsrc/stories/Industries.stories.tsx: (14:0)\n> 14 | export default { title: 'Pages/Industries', parameters: { layout: 'fullscreen' } } satisfies Meta;\n     | ^\n\n./src/stories/Industries.stories.tsx:\nimport type { Meta } from '@storybook/react-vite';\nimport {\n  IndustryBand,\n  IndustryHero,\n  IndustryPage,\n  TeamTile,\n  FlowCard,\n  IndustryTile,\n} from '../landing/IndustryPage';\nimport { FactRow } from '../landing/Solutions';\nimport { FlaggedText } from '../components';\nimport { industries } from '../landing/industries';\n\nexport default { title: 'Pages/Industries', parameters: { layout: 'fullscreen' } } satisfies Meta;\nconst [docs, policy, voice] = industries;\nexport const DocumentIntake = () => <IndustryPage page={docs} />;\nexport const PolicyTraining = () => <IndustryPage page={policy} />;\nexport const BrandVoice = () => <IndustryPage page={voice} />;\nexport const BeyondBanking = () => (\n  <div className=\"lp\">\n    <IndustryBand />\n  </div>\n);\nexport const Tile = () => (\n  <div className=\"lp\">\n    <IndustryTile page={voice} />\n  </div>\n);\nexport const Hero = () => (\n  <div className=\"lp ip\">\n    <IndustryHero page={docs} />\n  </div>\n);\nexport const Team = () => (\n  <div className=\"lp ip\">\n    <TeamTile team={policy.teams[0]} slug={policy.slug} />\n  </div>\n);\nexport const Flow = () => (\n  <div className=\"lp ip\">\n    <FlowCard page={docs} index={2} />\n  </div>\n);\nexport const Facts = () => (\n  <div className=\"lp ip\">\n    <div className=\"lp-sec lp-sec--ink\">\n      <FactRow facts={voice.facts} />\n    </div>\n  </div>\n);\nexport const Flag = () => (\n  <p>\n    Use a <FlaggedText>game-changing</FlaggedText> approach.\n  </p>\n);\n"
+      },
+      "stories": [
+        {
+          "id": "pages-industries--document-intake",
+          "name": "Document Intake",
+          "snippet": "const DocumentIntake = () => <IndustryPage page={docs} />;"
+        },
+        {
+          "id": "pages-industries--policy-training",
+          "name": "Policy Training",
+          "snippet": "const PolicyTraining = () => <IndustryPage page={policy} />;"
+        },
+        {
+          "id": "pages-industries--brand-voice",
+          "name": "Brand Voice",
+          "snippet": "const BrandVoice = () => <IndustryPage page={voice} />;"
+        },
+        {
+          "id": "pages-industries--beyond-banking",
+          "name": "Beyond Banking",
+          "snippet": "const BeyondBanking = () => (\n  <div className=\"lp\">\n    <IndustryBand />\n  </div>\n);"
+        },
+        {
+          "id": "pages-industries--tile",
+          "name": "Tile",
+          "snippet": "const Tile = () => (\n  <div className=\"lp\">\n    <IndustryTile page={voice} />\n  </div>\n);"
+        },
+        {
+          "id": "pages-industries--hero",
+          "name": "Hero",
+          "snippet": "const Hero = () => (\n  <div className=\"lp ip\">\n    <IndustryHero page={docs} />\n  </div>\n);"
+        },
+        {
+          "id": "pages-industries--team",
+          "name": "Team",
+          "snippet": "const Team = () => (\n  <div className=\"lp ip\">\n    <TeamTile team={policy.teams[0]} slug={policy.slug} />\n  </div>\n);"
+        },
+        {
+          "id": "pages-industries--flow",
+          "name": "Flow",
+          "snippet": "const Flow = () => (\n  <div className=\"lp ip\">\n    <FlowCard page={docs} index={2} />\n  </div>\n);"
+        },
+        {
+          "id": "pages-industries--facts",
+          "name": "Facts",
+          "snippet": "const Facts = () => (\n  <div className=\"lp ip\">\n    <div className=\"lp-sec lp-sec--ink\">\n      <FactRow facts={voice.facts} />\n    </div>\n  </div>\n);"
+        },
+        {
+          "id": "pages-industries--flag",
+          "name": "Flag",
+          "snippet": "const Flag = () => (\n  <p>\n    Use a <FlaggedText>game-changing</FlaggedText> approach.\n  </p>\n);"
+        }
+      ],
+      "import": "import { FactRow } from '../landing/Solutions';\nimport { FlaggedText } from '../components';\nimport { FlowCard, IndustryBand, IndustryHero, IndustryPage, IndustryTile, TeamTile } from '../landing/IndustryPage';"
+    },
     "pages-landing": {
       "id": "pages-landing",
       "path": "./src/stories/Landing.stories.tsx",
@@ -189,10 +310,68 @@
         }
       ],
       "import": "import { Landing } from '../landing/Landing';"
+    },
+    "retail-file-checks": {
+      "id": "retail-file-checks",
+      "path": "./src/stories/Retail.stories.tsx",
+      "name": "CheckRow",
+      "jsDocTags": {},
+      "error": {
+        "name": "SB_CORE-COMMON_0034 (TypeScriptWithoutCompilerApiError)",
+        "message": "Storybook found TypeScript 7.0.2 as the `typescript` package. TypeScript 7 does not include the compiler API that Storybook uses to read your component types for Controls and the Docs args table.\n\nIf package.json has no `typescript` entry, your package manager installed TypeScript 7 for Storybook's peer dependency. Add `typescript@^6` to the devDependencies in package.json.\n\nIf your project uses TypeScript 7, install TypeScript 7 and TypeScript 6 side by side. In package.json, replace the `typescript` entry in devDependencies with these two entries:\n\n  \"@typescript/native\": \"npm:typescript@^7.0.2\",\n  \"typescript\": \"npm:@typescript/typescript6@^6.0.2\"\n\n`tsc` stays on TypeScript 7, and the `typescript` package is TypeScript 6. Both entries are necessary.\n\nThen install dependencies and restart Storybook.\n\nMore info: https://storybook.js.org/docs/configure/integration/typescript?ref=error#typescript-7\n"
+      },
+      "stories": [
+        {
+          "id": "retail-file-checks--pass",
+          "name": "Pass",
+          "snippet": "const Pass = () => (\n  <CheckRow\n    title=\"Matches the Bengal Ledger CSV format\"\n    detail=\"Expected columns and date format · 1,486 rows\"\n    status=\"pass\"\n  />\n);"
+        },
+        {
+          "id": "retail-file-checks--review",
+          "name": "Review",
+          "snippet": "const Review = () => (\n  <CheckRow\n    title=\"Fewer SMS in August\"\n    detail=\"SMS on 14 of 31 days · phone change, or messages deleted\"\n    status=\"warn\"\n  />\n);"
+        },
+        {
+          "id": "retail-file-checks--fail",
+          "name": "Fail",
+          "snippet": "const Fail = () => (\n  <CheckRow\n    title=\"File seen on another application\"\n    detail=\"Same file hash as LN-R-26-0917\"\n    status=\"fail\"\n  />\n);"
+        },
+        {
+          "id": "retail-file-checks--bank-file-checks",
+          "name": "B2 · File checks",
+          "snippet": "const BankFileChecks = () => (\n  <div style={{ width: 640, display: 'grid', gap: 12 }}>\n    <FileStatus pass={6} review={1} />\n    <div style={{ background: '#fff', padding: '4px 16px', borderRadius: 4 }}>\n      <CheckRow title=\"Matches the Bengal Ledger CSV format\" detail=\"Expected columns and date format · 1,486 rows\" />\n      <CheckRow title=\"Covers the 12 months asked for\" detail=\"1 Jan to 31 Dec 2026\" />\n      <CheckRow title=\"Salary matches the bank statement\" detail=\"6 of 6 overlapping months within 1%\" />\n      <CheckRow title=\"No sign the file was edited\" detail=\"Row order, running totals and timestamps agree\" />\n      <CheckRow title=\"Not seen on another application\" detail=\"File hash checked against 2,184 earlier files\" />\n      <CheckRow title=\"Phone number matches the applicant\" detail=\"Same number as on the NID check\" />\n      <CheckRow status=\"warn\" title=\"Fewer SMS in August\" detail=\"SMS on 14 of 31 days · phone change, or messages deleted\" />\n    </div>\n    <CoverageBars months={coverage} />\n  </div>\n);"
+        },
+        {
+          "id": "retail-file-checks--queue",
+          "name": "B1 · Retail queue rows",
+          "snippet": "const Queue = () => (\n  <div role=\"table\" style={{ width: 860 }}>\n    <RetailQueueRow id=\"LN-R-26-1182\" applicant=\"Nusrat Jahan\" product=\"Wedding loan\" amount=\"৳1,50,000\" file=\"review\" sent=\"2 h ago\" />\n    <RetailQueueRow id=\"LN-R-26-1179\" applicant=\"Arif Hossain\" product=\"Personal loan\" amount=\"৳80,000\" file=\"checked\" sent=\"5 h ago\" />\n    <RetailQueueRow id=\"LN-R-26-1174\" applicant=\"Farzana Akter\" product=\"Travel loan\" amount=\"৳2,00,000\" file=\"none\" sent=\"Yesterday\" />\n    <RetailQueueRow id=\"LN-R-26-1170\" applicant=\"Mahmud Karim\" product=\"Education loan\" amount=\"৳1,20,000\" file=\"reading\" sent=\"Yesterday\" />\n  </div>\n);"
+        },
+        {
+          "id": "retail-file-checks--applicant-choose-loan",
+          "name": "R1 · Choose a loan",
+          "snippet": "const ApplicantChooseLoan = function R1() {\n  const [pick, setPick] = useState(0);\n  return (\n    <div style={phone}>\n      <AddressBar />\n      <ProductCard name=\"Wedding loan\" amount=\"Up to ৳3,00,000 · 6 to 18 months\" rate=\"9.5%\" note=\"Lower rate with a Bengal Ledger export\" selected={pick === 0} onSelect={() => setPick(0)} />\n      <ProductCard name=\"Personal loan\" amount=\"Up to ৳5,00,000 · 12 to 36 months\" rate=\"11%\" selected={pick === 1} onSelect={() => setPick(1)} />\n      <MobileButton>Continue</MobileButton>\n    </div>\n  );\n};"
+        },
+        {
+          "id": "retail-file-checks--applicant-documents",
+          "name": "R2 · Documents",
+          "snippet": "const ApplicantDocuments = () => (\n  <div style={phone}>\n    <AddressBar />\n    <div style={{ background: '#fff', padding: '0 14px', borderRadius: 6 }}>\n      <ChecklistItem title=\"NID, front and back\" detail=\"Photo or PDF\" state=\"added\" />\n      <ChecklistItem title=\"Selfie\" detail=\"Matched to the NID photo\" state=\"added\" />\n      <ChecklistItem title=\"Salary statement, 6 months\" detail=\"PDF from your bank\" />\n      <ChecklistItem title=\"Bengal Ledger export\" detail=\"CSV, up to 12 months · lowers the rate\" state=\"optional\" />\n      <ChecklistItem title=\"What the loan is for\" detail=\"Optional · a venue booking, admission letter or quote\" state=\"optional\" />\n    </div>\n    <MobileButton>Continue</MobileButton>\n  </div>\n);"
+        },
+        {
+          "id": "retail-file-checks--applicant-upload",
+          "name": "R4 · Check the file before sending",
+          "snippet": "const ApplicantUpload = () => (\n  <div style={phone}>\n    <AddressBar />\n    <ExportFileCard name=\"bengal-ledger-2026.csv\" size=\"412 KB\" rows={1486} onReplace={() => {}} />\n    <div style={{ background: '#0e1a27', color: '#fff', padding: 14, borderRadius: 6, display: 'grid', gap: 8 }}>\n      <small style={{ font: '400 9px/1 var(--la-mono)', color: '#7fd3dc' }}>JAN – DEC 2026 · READ ON THIS PHONE</small>\n      <b style={{ fontSize: 18 }}>12 months</b>\n      <CoverageBars months={coverage} dark />\n    </div>\n    <div style={{ background: '#fff', padding: '0 14px', borderRadius: 6 }}>\n      <ConsentField label=\"Every row in the file\" detail=\"As Bengal Ledger exported it\" />\n      <ConsentField label=\"Monthly totals worked out from it\" detail=\"Money in and out, spending groups\" />\n      <ConsentField label=\"Your SMS inbox\" detail=\"Only the file you upload is sent\" shared={false} />\n    </div>\n    <MobileButton>Send with my application</MobileButton>\n    <MobileButton variant=\"link\">Choose another file</MobileButton>\n  </div>\n);"
+        },
+        {
+          "id": "retail-file-checks--applicant-offer",
+          "name": "R6 · Offer",
+          "snippet": "const ApplicantOffer = () => (\n  <div style={phone}>\n    <AddressBar />\n    <OfferCard amount=\"৳1,50,000\" rate=\"9.5%\" months={12} monthly=\"৳13,152\" />\n    <div style={{ background: '#fff', padding: 14, borderRadius: 6, display: 'grid', gap: 14 }}>\n      <MonthDots label=\"Salary arrived on time\" months={months.map(() => true)} />\n      <MonthDots label=\"Bills paid on time\" months={months.map((_, i) => i !== 7)} />\n    </div>\n    <MobileButton>Accept and read the agreement</MobileButton>\n    <MobileButton variant=\"link\">Change amount</MobileButton>\n  </div>\n);"
+        }
+      ],
+      "import": "import {\n  AddressBar,\n  ChecklistItem,\n  CheckRow,\n  ConsentField,\n  CoverageBars,\n  ExportFileCard,\n  FileStatus,\n  MobileButton,\n  MonthDots,\n  OfferCard,\n  ProductCard,\n  RetailQueueRow,\n} from '../components';"
     }
   },
   "meta": {
     "docgen": "react-docgen",
-    "durationMs": 194
+    "durationMs": 137
   }
 }
