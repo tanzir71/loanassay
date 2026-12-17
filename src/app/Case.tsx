@@ -15,6 +15,7 @@ import {
   Field,
   Modal,
   csv,
+  download,
   SparkBars,
   Bullet,
 } from './ui';
@@ -32,6 +33,7 @@ import { Stage, Meter, Bars } from './Queue';
 import { Cib } from './Cib';
 import './case.css';
 
+const grades = ['1', '2', '3', '4', '5', '6'];
 const titles = [
   'Document authenticity',
   'CIB conduct',
@@ -247,10 +249,10 @@ function Home() {
         <section className="panel stack ratings">
           <b>Ratings at a glance</b>
           <RatingScale
-            title="Internal risk grade"
-            valueLabel={c.grade || 'Pending'}
-            steps={[...'ABCDE']}
-            active={'ABCDE'.indexOf(c.grade || '-')}
+            title="ICRRS grade · entered by officer"
+            valueLabel={c.financial.icrrs ? c.financial.icrrs + ' of 6' : 'Pending'}
+            steps={grades}
+            active={(c.financial.icrrs || 0) - 1}
           />
           <RatingScale
             title="CIB status · worst party"
@@ -526,6 +528,14 @@ function Cash() {
         </section>
         <section className="panel stack">
           <h2>Financial inputs</h2>
+          <Field label="ICRRS grade from bank assessment">
+            <select name="icrrs" disabled={!editable} defaultValue={c.financial.icrrs || 0}>
+              <option value="0">Not entered</option>
+              {grades.map((g) => (
+                <option key={g}>{g}</option>
+              ))}
+            </select>
+          </Field>
           {Object.entries(financialNames).map(([key, title]) => (
             <Field label={title} key={key}>
               <input
@@ -619,7 +629,22 @@ function Decision() {
   return (
     <div className="aside">
       <section className="panel stack">
-        <h2>Credit decision · shadow mode</h2>
+        <div className="spread">
+          <h2>Credit decision · shadow mode</h2>
+          {allowed('export') && (me.permissions.export === 'full' || c.maker === me.id) && (
+            <Button
+              onClick={async () =>
+                download(
+                  c.ref + '-review.json',
+                  JSON.stringify(await api('report/' + c.ref, {}), null, 2),
+                  'application/json',
+                )
+              }
+            >
+              Export review
+            </Button>
+          )}
+        </div>
         <b>{summary(c)}</b>
         <div>
           {c.missing.length > 0 && <p>Missing · {c.missing.join(', ')}</p>}

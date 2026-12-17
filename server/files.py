@@ -11,6 +11,7 @@ import shutil
 import socket
 import struct
 import time
+import threading
 import zipfile
 from urllib.parse import quote
 
@@ -33,10 +34,11 @@ from .store import (
     user,
     can,
 )
-from .cases import Party, attach, find, save, seal, unseal, closed
+from .cases import Facility, Party, attach, find, save, seal, unseal, closed
 from .access import config
 
 api = APIRouter(prefix="/api")
+pdf_lock = threading.Lock()
 MB = 1024 * 1024
 register_heif_opener()
 Image.MAX_IMAGE_PIXELS = 24000000
@@ -180,7 +182,33 @@ def inspect(file, text, page_count, signals, reader, folder):
         "BL",
         "BLW",
     ]:
+        facilities = []
+        # Only accept an explicitly labelled lakh table. Other layouts need an officer.
+        for line in normalized.splitlines():
+            if not line.casefold().startswith("facility (lakh):"):
+                continue
+            try:
+                kind, lender, limit, balance, overdue, code, *history = [
+                    v.strip() for v in line.split(":", 1)[1].split("|")
+                ]
+                months = history[0].strip().upper().split() if history else []
+                if any(k not in ["UC", "SMA", "SS", "DF", "BL", "BLW"] for k in months):
+                    raise ValueError()
+                facilities.append(
+                    Facility(
+                        kind=kind,
+                        lender=lender,
+                        limit=limit,
+                        outstanding=balance,
+                        overdue=overdue,
+                        code=code.upper(),
+                        history=months,
+                    )
+                )
+            except ValueError:
+                signals.append(["cib.table", "Medium", "Check a facility row manually"])
         party = Party(
+            facilities=facilities[:200],
             name=values.get("name") or "Applicant",
             type="Applicant",
             code=values["code"],
@@ -257,7 +285,7 @@ def read_document(file, raw, folder=""):
                     )
                 text = "" if hidden else p.extract_text()
                 if not text.strip() and i < 20 and shutil.which("tesseract"):
-                    with pypdfium2.PdfDocument(raw) as rendered:
+                    with pdf_lock, pypdfium2.PdfDocument(raw) as rendered:
                         frame = rendered[i]
                         scale = min(2, 2400 / max(frame.get_size()))
                         text = ocr(frame.render(scale=scale).to_pil(), signals)
@@ -499,6 +527,16 @@ def submit(req: Request, file: UploadFile):
         require(c["stage"] not in closed, "Case already decided", 409)
         files = {d["id"]: d["kind"] for d in persist(db, docs, token)}
         if attach(db, c, "Applicant", files, owner=token):
-            c.update(stage="Under review", recommendation=None)
+            c.update(stage="Under review", recommendation=None, reviews={})
+            c.pop("sampleScores", None)
+            c["history"].append(
+                dict(
+                    operation="attach",
+                    state="",
+                    reason="Requested files received",
+                    by="Applicant",
+                    at=now(),
+                )
+            )
             save(db, c, "Applicant", "Received requested files")
         return True

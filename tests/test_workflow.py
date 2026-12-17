@@ -76,3 +76,44 @@ def test_local_extraction():
     )
     assert doc["fields"] == dict(name="Test Ltd", amount=20000)
     assert doc["signals"][0][0] == "content.balance_break"
+
+
+def test_facility_and_separate_anomalies():
+    from server.policy import assess, DEFAULT_RULES
+
+    statement = inspect(
+        "statement.pdf",
+        "Date Debit Credit Balance\n2026-08-01 0 30 30\n2026-08-02 10 0 50\n2026-08-03 1 0 100",
+        1,
+        [],
+        "pdf",
+        "",
+    )
+    report = inspect(
+        "cib.pdf",
+        "CIB report\nCIB Class: SMA\nFacility (lakh): Long-term | Fictional Bank | 50 | 42 | 2 | SMA | UC UC SMA",
+        1,
+        [],
+        "pdf",
+        "",
+    )
+    assert report["party"]["facilities"][0]["history"] == ["UC", "UC", "SMA"]
+    flags = assess(
+        dict(
+            documents=[dict(**statement, id="statement")],
+            parties=[],
+            rules=DEFAULT_RULES,
+            flows=[],
+            reviews={},
+            financial=dict(
+                net=0, debt=0, sector=0, management=0, collateral=0, tax=0, turnover=0
+            ),
+            amount=50000,
+            policy={"checklist": []},
+            legal="",
+            secured=False,
+            tin="",
+            nid="",
+        )
+    )["flags"]
+    assert len({f["id"] for f in flags}) == 2

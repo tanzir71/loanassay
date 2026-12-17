@@ -180,8 +180,8 @@ export function Bulk() {
             {busy
               ? 'Checking…'
               : review && !review.errors.length
-                ? 'Create ' + rows.length + ' cases'
-                : 'Check ' + rows.length + ' rows'}
+                ? 'Create ' + rows.length + (rows.length === 1 ? ' case' : ' cases')
+                : 'Check ' + rows.length + (rows.length === 1 ? ' row' : ' rows')}
           </Button>
         )}
       </Header>

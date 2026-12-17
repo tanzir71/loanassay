@@ -45,18 +45,20 @@ function Login({ info, success }: { info: Info; success: () => void }) {
         </div>
         <section>
           <h1>Every SME file, checked before it reaches credit.</h1>
-          <p>Open source. Runs inside your data centre. Nothing leaves your network.</p>
+          <p>Open source. Documents are read and stored on this server.</p>
           <code>LoanAssay · Apache 2.0</code>
         </section>
       </aside>
       <main className="stack">
-        <code>🟩 On-prem · {info.location}</code>
+        <code>
+          <i className="dot" style={{ background: 'var(--green)' }} /> On-prem · {info.location}
+        </code>
         <h1>Sign in to {info.bank}</h1>
         <span className="muted">SME Division · LoanAssay</span>
         {!info.initialized ? (
           <div className="panel">
-            An operator needs to initialize this workspace. Run <code>python -m server.init</code> on the
-            server.
+            Ask your operator to initialize the workspace with two administrators. For a training
+            installation, run <code>python -m server.init --sample</code> on the server.
           </div>
         ) : (
           <>
@@ -322,7 +324,11 @@ function Desk({ logout }: { logout: () => void }) {
       if (!e.dataTransfer?.files.length) return;
       e.preventDefault();
       drag(0);
-      if (allowed('start')) intake([...e.dataTransfer.files], dragged ? active : defaultTarget);
+      if (allowed('start'))
+        intake(
+          [...e.dataTransfer.files],
+          dragged && !(active === 'attach' && page === 'attach') ? active : defaultTarget,
+        );
     };
     window.addEventListener('keydown', shortcut);
     window.addEventListener('dragover', enter);

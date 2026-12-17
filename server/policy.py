@@ -212,9 +212,13 @@ def assess(case):
     needed = checklist(case)
     missing = [k for k in needed if not any(d["kind"] == k for d in latest)]
     flags = []
+    occurrences = {}
 
     def flag(source, code, level, message):
         key = source + ":" + code
+        occurrences[key] = occurrences.get(key, 0) + 1
+        if occurrences[key] > 1:
+            key += ":" + str(occurrences[key])
         flags.append(
             dict(
                 id=key,
@@ -229,6 +233,13 @@ def assess(case):
     for d in latest:
         for code, severity, message in d["signals"]:
             flag(d["id"], code, severity, message)
+        if d["kind"] == "CIB report" and not case["parties"]:
+            flag(
+                d["id"],
+                "cib.unparsed",
+                "High",
+                "Add the CIB report details for manual review",
+            )
         if d.get("verified") == "Mismatch":
             flag(
                 d["id"],

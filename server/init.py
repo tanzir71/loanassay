@@ -1,15 +1,19 @@
 """Local-only, one-time setup. No default passwords are stored in the repository."""
 
 import argparse
+import secrets
+import pyotp
+from .access import passwd
+from .store import now, cipher
 from .access import Staff, provision
 from .store import setup_db, audit, transaction, require, put
 
 
-def bootstrap(db, sample=False):
+def bootstrap(db, sample=False, admins=None):
     require(
         not db.execute("SELECT 1 FROM users").fetchone(), "Already initialized", 409
     )
-    people = [
+    people = admins or [
         ("EMP-10021", "Farhana Akter", "Admin", "*"),
         ("EMP-10022", "Asif Rahman", "Admin", "*"),
     ]
@@ -21,14 +25,14 @@ def bootstrap(db, sample=False):
             ("AUD-0007", "Shirin Sultana", "Auditor", "*"),
         ]
     credentials = {}
-    for staff, name, role, branch in people:
+    for staff, name, role, branch, *email in people:
         account = Staff(
             id=staff,
             name=name,
             role=role,
             branch=branch,
             method="Local",
-            email=staff.lower() + "@bank.example",
+            email=email[0] if email else staff.lower() + "@bank.example",
         )
         credentials[f"{role} · {staff}"] = provision(db, account)
     put(db, "sample", sample)
@@ -43,10 +47,53 @@ if __name__ == "__main__":
         action="store_true",
         help="Create a separate training workspace with test staff",
     )
+    parser.add_argument(
+        "--admin",
+        action="append",
+        nargs=3,
+        metavar=("STAFF_ID", "NAME", "EMAIL"),
+        help="Supply twice when setting up a bank",
+    )
+    parser.add_argument(
+        "--reissue-training",
+        action="store_true",
+        help="Replace unused invitations in the training workspace",
+    )
     args = parser.parse_args()
+    if not (args.sample or args.reissue_training) and len(args.admin or []) != 2:
+        parser.error(
+            "Provide two --admin STAFF_ID NAME EMAIL options, or use --sample for training"
+        )
+    if args.admin and (args.sample or args.reissue_training):
+        parser.error("Separate training and bank installations")
     setup_db()
     with transaction() as db:
-        result = bootstrap(db, args.sample)
+        if args.reissue_training:
+            from .store import get
+
+            require(get(db, "sample"), "Training workspaces only")
+            result = {}
+            for row in db.execute(
+                "SELECT * FROM users WHERE state='Invited' AND method='Local'"
+            ).fetchall():
+                temp = secrets.token_urlsafe(16)
+                db.execute(
+                    "UPDATE users SET hash=?,secret=?,expires=?,failures=0,locked=0 WHERE id=?",
+                    (
+                        passwd(temp),
+                        cipher().encrypt(pyotp.random_base32().encode()),
+                        now() + 86400,
+                        row["id"],
+                    ),
+                )
+                result[row["role"] + " · " + row["id"]] = temp
+            audit(db, "System", "Reissued unused training invitations")
+        else:
+            result = bootstrap(
+                db,
+                args.sample,
+                [(i, n, "Admin", "*", email) for i, n, email in args.admin or []],
+            )
     print("Hand each invitation to its owner in person. Each expires in 24 hours.")
     for label, password in result.items():
         print(label, password)

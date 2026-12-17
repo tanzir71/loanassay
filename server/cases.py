@@ -54,7 +54,8 @@ class Flow(Input):
 
 
 class Financial(Input):
-    turnover: float = Field(default=0, ge=0)
+    icrrs: int = Field(default=0, ge=0, le=6)
+    turnover: float = Field(default=0, ge=0, le=10**14)
     tax: float = Field(default=0, ge=0)
     debt: float = Field(default=0, ge=0)
     net: float = 0
@@ -179,6 +180,11 @@ def attach(db, c, staff, files, owner=None):
         meta["version"] = 1
         for old in c["documents"]:
             if old["file"] == meta["file"] and not old.get("superseded"):
+                # Replace automatically extracted inputs, preserving any officer edits.
+                if old.get("party") and old["party"] in c["parties"]:
+                    c["parties"].remove(old["party"])
+                if old.get("flows") and old["flows"] == c["flows"]:
+                    c["flows"] = []
                 old["superseded"] = True
                 meta["version"] = old["version"] + 1
         c["documents"].append(meta)
@@ -190,9 +196,9 @@ def attach(db, c, staff, files, owner=None):
             c["ref"],
         )
         added += 1
-        if meta.get("flows") and not c["flows"]:
+        if meta["kind"] == "Bank statement" and meta.get("flows") and not c["flows"]:
             c["flows"] = meta["flows"]
-        if meta.get("party"):
+        if meta["kind"] == "CIB report" and meta.get("party"):
             c["parties"].append(meta["party"])
         for field in ("turnover", "tax", "net", "debt", "collateral"):
             if not c["financial"][field] and field in meta["fields"]:
@@ -535,6 +541,8 @@ def mutate(req: Request, ref: str, operation: str, data: Action):
         if operation not in ("recommend", "decision"):
             c["recommendation"] = None
             c["stage"] = "Awaiting docs" if operation == "request" else "Under review"
+            if operation in ("financial", "cib", "attach", "verify", "label"):
+                c["reviews"] = {}
             if operation in ("financial", "cib", "attach"):
                 c.pop("sampleScores", None)
         record(c, me, operation, data)
@@ -601,3 +609,36 @@ def layout(req: Request, scope: str, items: list[Metric] | None = None):
         put(db, "metrics:" + scope, [m.model_dump() for m in items] if items else None)
         audit(db, me["id"], "Dashboard layout saved")
         return True
+
+
+@api.post("/report/{ref}")
+def report(req: Request, ref: str):
+    with transaction() as db:
+        me = user(db, req, "export")
+        c = find(db, ref, me, "export")
+        require(can(me, "see", c))
+        values = assess(c)
+        fields = {
+            "requests": c["requests"],
+            "authenticity": values["auth"],
+            "cib": values["cib"],
+            "flags": [f["code"] for f in values["flags"]],
+            "decision": c["stage"] if c["stage"] in closed else None,
+            "status": c["stage"],
+        }
+        mapping = get(db, "connector", {}).get("output", {})
+        audit(db, me["id"], "Exported shadow review", ref)
+        return {
+            "mode": "Shadow · review only",
+            "case": summary(c, me),
+            "policy": c["policy"]["name"],
+            "rulesVersion": c["rules"]["version"],
+            "documents": [
+                {k: d[k] for k in ["kind", "sha", "version", "verified"]}
+                for d in c["documents"]
+            ],
+            "missing": values["missing"],
+            "flags": values["flags"],
+            "history": c["history"],
+            "mappedValues": {mapping.get(k) or k: v for k, v in fields.items()},
+        }

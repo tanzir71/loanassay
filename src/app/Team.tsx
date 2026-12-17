@@ -36,6 +36,7 @@ const descriptions: Record<string, string> = {
   Auditor: 'Read-only review',
 };
 export function Team() {
+  const [directory, showDirectory] = useState(false);
   const [data, load] = useLoad<Directory>('team');
   const { route, me, notify, refresh } = useBank();
   const [edit, set] = useState<Staff | null>(),
@@ -88,6 +89,9 @@ export function Team() {
           </>
         ) : (
           <>
+            <Button variant="ghost" onClick={() => showDirectory(true)}>
+              Sync from directory
+            </Button>
             <Button variant="ghost" onClick={() => go('roles')}>
               Roles and permissions
             </Button>
@@ -114,6 +118,16 @@ export function Team() {
           </>
         )}
       </Header>
+      {directory && (
+        <DirectorySync
+          close={() => showDirectory(false)}
+          done={() => {
+            showDirectory(false);
+            load();
+            notify('Directory proposals ready for second approval');
+          }}
+        />
+      )}
       {!!changes.length && (
         <div className="panel stack" style={{ marginBottom: 12 }}>
           <h2>Awaiting second admin</h2>
@@ -445,5 +459,48 @@ export function Team() {
         </div>
       )}
     </>
+  );
+}
+
+function DirectorySync({ close, done }: { close: () => void; done: () => void }) {
+  const [preview, set] = useState<{ staff: Staff; kind: string }[]>();
+  return (
+    <Modal title="Sync from directory" close={close}>
+      <p>
+        Choose a directory export in CSV or Excel. New SSO users and role or branch changes require a second
+        administrator. Missing users stay unchanged.
+      </p>
+      <Button onClick={() => csv('directory.csv', [['id', 'name', 'email', 'role', 'branch']])}>
+        Download directory template
+      </Button>
+      <Form
+        submit={async (f) => {
+          const result = await api<{ staff: Staff; kind: string }[]>(
+            'team/directory?commit=' + !!preview,
+            new FormData(f),
+          );
+          if (preview) done();
+          else set(result);
+        }}
+      >
+        <input type="file" name="file" accept=".csv,.xlsx" required onChange={() => set(undefined)} />
+        {preview && (
+          <>
+            <b>{preview.length} proposed changes</b>
+            {preview.map(({ kind, staff }) => (
+              <div key={staff.id} className="spread">
+                {kind} · {staff.id} · {staff.name}
+                <code>
+                  {staff.role} · {staff.branch}
+                </code>
+              </div>
+            ))}
+          </>
+        )}
+        <Button variant="primary" disabled={preview?.length === 0}>
+          {preview ? 'Request second approval' : 'Preview changes'}
+        </Button>
+      </Form>
+    </Modal>
   );
 }

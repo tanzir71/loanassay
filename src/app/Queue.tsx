@@ -501,7 +501,11 @@ export function Queue() {
         'Risk',
       ],
       ...view
-        .filter((r) => !selected.length || selected.includes(r.ref))
+        .filter(
+          (r) =>
+            (me.permissions.export === 'full' || r.maker === me.id) &&
+            (!selected.length || selected.includes(r.ref)),
+        )
         .map((r) => [
           r.ref,
           r.name,

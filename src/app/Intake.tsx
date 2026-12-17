@@ -279,7 +279,7 @@ export function NewCase() {
         ) : (
           <input
             {...props}
-            type={numeric ? 'number' : 'text'}
+            type={numeric ? 'number' : k === 'nid' && !allowed('identity') ? 'password' : 'text'}
             min={k === 'amount' ? 1 : 0}
             step={numeric ? 'any' : undefined}
           />

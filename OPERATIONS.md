@@ -1,0 +1,85 @@
+# LoanAssay operator guide
+
+## Installation boundaries
+
+The public GitHub Pages site contains the marketing page and Storybook under `docs/`. The private workspace uses `app.html`, `app-dist/` and a same-origin FastAPI server. Each installation owns one SQLite database, an upload directory and a key. The public country lookup never runs in the private workspace.
+
+Use synthetic material for evaluation. This implementation does not include a bank-approved risk model, live government registry access or a regulatory compliance assessment. Before handling real applications, have the bank validate the rules, storage controls, document parsers, authentication and data handling. Keep shadow mode on. No decision is sent to any upstream service.
+
+## Start a workspace
+
+Follow [the training instructions](README.md#try-the-docker-installation) to see the six fictional staff accounts. Start a separate Compose project and data volume for a bank evaluation. On a fresh installation, set `PUBLIC_URL` to the exact external origin and supply the two real initial administrator identities in the terminal.
+
+```sh
+docker compose up -d --build
+docker compose exec workspace python -m server.init --admin STAFF01 "First administrator" first@example.test --admin STAFF02 "Second administrator" second@example.test
+```
+
+The initializer refuses to replace existing accounts. Supply each temporary password to its owner privately. Treat QR codes, invitation output and authenticator seeds as secrets. Five failed attempts lock local login for 15 minutes. Inactive accounts lock after 60 days. A second administrator reviews invitations, permission changes, resets, locks and unlocks. In an isolated training workspace only, `docker compose exec workspace python -m server.init --reissue-training` replaces the unused invitations and leaves activated accounts intact.
+
+The default address is [127.0.0.1 on port 8090](http://127.0.0.1:8090/). For other devices, put an approved TLS reverse proxy in front of this address. Restrict access at the network edge, limit body size and rate, and suppress request URLs containing search parameters in logs. Serve the workspace at the origin root. Run a single application worker. The local scheduler is designed for one instance. `docker compose down` stops the service while retaining the named volume. Keep the key with the installation and retain a separate protected recovery copy.
+
+## Walk through the screens
+
+1. In **Overview**, review the six setup steps. A handoff copies a link that requires the appropriate permissions. No email is sent.
+2. In **Connectors**, choose **Sample**. Continue to mapping and run the test pull. The test validates three applications without creating cases. Save and choose **Pull now** to import them in training. A repeat pull skips matching application IDs. **Sync** records outcomes and held decisions.
+3. In **Products & checklists**, review amount limits, document types, conditions, age and issuer checks. Export a template before importing an edited CSV or Excel file. Published changes apply to new cases. Product names starting with `Corporate` select the corporate profile.
+4. In **Scorecards & rules**, set group weights totalling 100, point ranges, age limits, classification rules and the authenticity referral threshold. The back-test compares rule outcomes to the last 20 available decided cases in the profile. This comparison measures agreement with human decisions. It cannot predict repayment. Version history links download previous settings.
+5. In **Verification & models**, run the health check. Tesseract, PDF text reading, QR detection and deterministic extraction run locally. Record manual issuer results under **Documents**. The template registry checks an expected text marker when an issuer is found in the first 30,000 characters of a bank statement and the bank records at least five genuine examples. QR detection alone cannot authenticate an issuer.
+6. In **Team & roles**, invite staff and have another admin review. **Sync from directory** imports an SSO directory export with headers `id,name,email,role,branch`. Preview the changes and request approval. Missing users stay unchanged. Use comma-separated branch codes in a quoted CSV cell, or `*` for all branches where permitted.
+7. Open **Cases** as a maker. Drag files onto the queue or a case, check extracted fields and confirm the destination. The applicant link accepts one file or ZIP, expires after 24 hours and requires a reachable workspace address. Share it privately through an approved channel. The application never sends a message.
+8. Review signals, financial amounts, each party’s report and any manual ICRRS grade. Reviewers enter the grade from a separate bank assessment. Application edits invalidate prior recommendations. A separate checker can return, escalate, approve or reject within the configured limits. **Export review** produces a manual JSON package with the available policy, evidence hashes, outcomes and mapped fields. The audit tab shows the staff and event trail.
+
+## Input formats and limits
+
+- PDF, JPEG, PNG, HEIC or a ZIP containing these documents. Files are limited to 200 MiB each. ZIP expansion is limited to 256 MiB and 100 documents. Use one folder per applicant for bulk jobs. A repeated hash is skipped within a case. An updated file with the same name is versioned.
+- CSV uses UTF-8. Excel uses non-macro XLSX. Use a header row, up to 5,000 data rows and 100 columns per sheet. Use text cells for identifiers with leading zeroes. **Bulk upload → Get template** downloads an example. Map business name, product, amount and branch. Match ZIP folder names to application IDs. Review all row errors before committing. Use the same external IDs for duplicate detection across feeds.
+- Labelled lines such as `Business name: Example Foods`, `Loan amount: 4500000`, `Branch code: 0112`, `CIB Class: SMA` and `Report date: 2026-12-01` are recognized. The parser reads explicit statement columns in `Date Debit Credit Balance` order, with ungrouped numeric amounts, and checks adjacent running balances. The first recognized statement prefills the cash-flow table. Review additional accounts manually. For CIB reports the optional row format is `Facility (lakh): Long-term | Example Bank | 50 | 42 | 2 | SMA | UC UC SMA`. History is oldest first. Check every extracted field.
+- PDF reading is limited to 250 pages. Local OCR processes scanned pages among the first 20. Active-content checks are heuristic. Password protection, unsupported layouts, handwriting, image quality and scans can prevent extraction. The officer can label and review these files manually. The dashboard risk grade is an illustrative weighted score. Training records may show fixed example scores. No network model service is invoked.
+
+## Connect internal systems
+
+Set these in the operator-controlled `.env` and recreate the service with `docker compose up -d`. Keep endpoints, tokens, client secrets, certificates, keys and host files private. Supply files through operator-controlled read-only container mounts. Do not commit them.
+
+| Setting | Purpose |
+| --- | --- |
+| `BANK_NAME`, `SITE_NAME`, `PUBLIC_URL` | Bank identity, data centre and exact browser origin |
+| `SAML_IDP_URL`, `SAML_IDP_ENTITY`, `SAML_IDP_CERT` | Bank IdP over HTTPS. SP entity is the workspace origin, ACS is `/api/sso/acs`. Require signed responses and assertions with an approved work email as NameID. |
+| `SAML_GROUP_ATTRIBUTE`, `SAML_ROLE_GROUPS` | Optional group attribute and a JSON object mapping each role to an exact directory group |
+| `LOS_SYSTEM` | One of `REST`, `Salesforce`, `Dataverse`, `Twenty` or `SFTP`. The wizard must select the same system. Manual and CSV modes need no credentials. |
+| `LOS_URL`, `LOS_LIST_PATH` | Fixed HTTPS endpoint returning an application list or bounded JSON envelope. Default collection paths are `applications`, `records`, `value` and `data.opportunities` respectively. Use dot-separated nested paths. Provide a bounded feed of at most 16 MiB and 5,000 records without pagination. |
+| `LOS_TOKEN` or `LOS_TOKEN_URL`, `LOS_CLIENT_ID`, `LOS_CLIENT_SECRET`, optional `LOS_SCOPE` | Read-only bearer token or HTTPS OAuth client credentials. `LOS_CA` can point to the approved CA bundle. |
+| `LOS_HOST`, `LOS_PORT`, `LOS_USER`, `LOS_KNOWN_HOSTS`, `LOS_PRIVATE_KEY`, `LOS_MANIFEST` | SFTP host, port, user, pinned host keys, identity file and CSV path |
+| `LOS_WEBHOOK_SECRET` | At least 32 random characters. For the REST connector, POST a JSON array to `/hooks/loanassay` with `X-Timestamp` in Unix seconds and `X-Signature` as lowercase hex HMAC-SHA256 over the timestamp, a dot, then the exact request body. Five-minute time window and single-use signatures. |
+
+Map the external ID, product, branch, requested BDT amount and business name. Inspect the test result before saving. Scheduled pulls pause after three failures. Correct the source or mapping, then retry with **Pull now**. CRM adapters read the configured collection. No vendor-side application, consent or object permissions are provisioned automatically.
+
+## Storage and recovery
+
+The Compose volume is mounted at `/data`. Native installs default to `var/` or `LOANASSAY_DATA`. Case payloads and uploaded originals use application encryption. Staff metadata, settings, job summaries and the audit log are in SQLite. Protect the volume, its backups and the separate key. Use encrypted storage and restrict system access. A hash chain helps check the log for changes. Store trusted checkpoints separately.
+
+```sh
+docker compose exec workspace python -m server.maintenance audit
+docker compose exec workspace python -m server.maintenance expire
+docker compose exec workspace python -m server.maintenance backup --to /data/snapshot.zip
+```
+
+The expiry command removes expired tokens and unattached uploads older than one day. The backup excludes sessions, grants and the encryption key. Select a new destination each time. Move the snapshot into protected backup storage. For a restore, stop the service, unpack into a fresh protected volume, restore the matching `key` separately, give UID 10001 access and verify the audit chain before use. Retention for attached files and closed cases is operator managed.
+
+The training configuration leaves ClamAV off. To enforce scanning, set `REQUIRE_SCAN=1` and `CLAMD_HOST=scanner`, then run `docker compose --profile scan up -d`. Provide approved signature updates, wait for a healthy scanner and check its size limits. A required unavailable scanner blocks ingestion. Test the scanner and SSO with the bank before wider deployment.
+
+## Reproduce the checks
+
+With Python 3.13, a virtual environment and Node 22.12 or newer, run the following from the checkout.
+
+```sh
+npm ci
+npm run build:app
+npm run build:pages
+python -m pip install -r requirements.txt pytest playwright
+python -m pytest -q tests
+python -m playwright install chromium
+python tests/browser_check.py
+```
+
+The browser check uses temporary data and its own loopback port. It exercises invitation activation, the synthetic queue, metric editing, a CIB change, maker and checker handoff, spreadsheet import and a sample sync. No action workflow is required.

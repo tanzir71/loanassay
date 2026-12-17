@@ -9,9 +9,9 @@ from urllib.parse import urlsplit
 
 import pyotp
 import qrcode
-from fastapi import APIRouter, Request, Response
+from fastapi import APIRouter, Request, Response, UploadFile
 from fastapi.responses import RedirectResponse
-from pydantic import BaseModel, Field, ConfigDict
+from pydantic import BaseModel, Field, ConfigDict, ValidationError
 
 from .store import (
     BUILTINS,
@@ -485,3 +485,74 @@ def review(req: Request, change_id: int, accept: bool):
             f"{result} {data.kind} · {target} requested by {item['creator']}",
         )
         return {"password": temp}
+
+
+@api.post("/team/directory")
+def directory_sync(req: Request, file: UploadFile, commit: bool = False):
+    from .files import ingest, MB
+
+    with transaction() as db:
+        user(db, req, "manage")
+    require(
+        file.filename.lower().endswith((".xlsx", ".csv")),
+        "Upload a directory export",
+        422,
+    )
+    _, sheets = ingest(file.filename, file.file.read(16 * MB + 1))
+    rows = next(iter(sheets.values()), [])
+    require(
+        1 < len(rows) <= 201 and rows[0] == ["id", "name", "email", "role", "branch"],
+        "Use the directory template with 1–200 rows",
+        422,
+    )
+    proposals = []
+    seen = set()
+    with transaction() as db:
+        me = user(db, req, "manage")
+        for i, row in enumerate(rows[1:], 2):
+            try:
+                staff = Staff(**dict(zip(rows[0], row)), method="SSO")
+            except ValidationError:
+                require(False, f"Check directory row {i}", 422)
+            require(
+                staff.id.lower() not in seen and staff.email.lower() not in seen,
+                f"Repeated ID or email at row {i}",
+                422,
+            )
+            seen.update([staff.id.lower(), staff.email.lower()])
+            existing = db.execute(
+                "SELECT * FROM users WHERE id=?", (staff.id,)
+            ).fetchone()
+            if existing:
+                require(
+                    existing["method"] == "SSO"
+                    and existing["email"].lower() == staff.email.lower(),
+                    f"Review identity in row {i}",
+                    409,
+                )
+                if (
+                    existing["role"] == staff.role
+                    and existing["branch"] == staff.branch
+                ):
+                    continue
+            data = Change(
+                kind="access" if existing else "invite", target=staff.id, staff=staff
+            )
+            validate_change(db, data)
+            require(
+                not db.execute(
+                    "SELECT 1 FROM changes WHERE target=? COLLATE NOCASE AND state='Pending'",
+                    (staff.id,),
+                ).fetchone(),
+                f"Change already pending at row {i}",
+                409,
+            )
+            proposals.append(data)
+            if commit:
+                db.execute(
+                    "INSERT INTO changes(kind,target,body,creator,created) VALUES(?,?,?,?,?)",
+                    (data.kind, data.target, data.model_dump_json(), me["id"], now()),
+                )
+        if commit:
+            audit(db, me["id"], f"Proposed {len(proposals)} directory changes")
+        return proposals

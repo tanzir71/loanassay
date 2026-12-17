@@ -1,12 +1,30 @@
 # LoanAssay
 
-LoanAssay explores document verification for SME lending teams in Bangladesh. The [English](https://tanzir71.github.io/loanassay/) and [Bangla](https://tanzir71.github.io/loanassay/?lang=bn) landing pages show how a credit officer could review a file and trace a risk grade to its evidence.
+LoanAssay supports document review for SME lending teams in Bangladesh. The [English](https://tanzir71.github.io/loanassay/) and [Bangla](https://tanzir71.github.io/loanassay/?lang=bn) landing pages show how a credit officer could review a file and trace a risk grade to its evidence.
 
 The public site shows fictional cases. The self-hosted credit workspace runs separately with a private database. Use synthetic data for evaluation.
 
 ## Private workspace
 
-Use Python 3.13 in an isolated virtual environment and Node 22.12 or later.
+### Try the Docker installation
+
+Docker Compose serves the workspace on the loopback interface. Build the image and create a new training installation once.
+
+```sh
+cp .env.example .env
+docker compose up -d --build
+docker compose exec workspace python -m server.init --sample
+```
+
+On Windows PowerShell, use `Copy-Item .env.example .env` for the first line. Preserve an existing `.env`.
+
+Open [LoanAssay](http://127.0.0.1:8090/) and sign in with the random invitation printed for Maker `EMP-20417`. Scan the QR code in an authenticator, choose a new password and enter the current code. Click **Load sample cases**, then open **LN-26-0381**. The queue, CIB history, flags and score breakdown contain fictional training data. Use a separate browser profile to sign in as Checker `EMP-30114` or one of the administrators. Each local account has a separate authenticator. Invitations expire in 24 hours.
+
+[The operator guide](OPERATIONS.md) covers new bank installations, recovery, import formats, connector configuration, policy settings, limitations and tests. This build is for evaluation with synthetic data. Outbound decisions are held in shadow mode.
+
+### Run from source
+
+Use Python 3.13 in an isolated virtual environment and Node 22.12 or later. Install Tesseract with English and Bengali language data for image and scan reading. The Docker build includes both.
 
 ```sh
 npm ci
@@ -18,15 +36,15 @@ python -m uvicorn server.main:app --port 8090 --no-access-log
 
 Open [the workspace](http://127.0.0.1:8090/). The initializer prints single-use credentials. Enroll a separate authenticator and set a new password for each staff member. Two admins are required for access changes. Keep the data directory and its key private. The application bundle is excluded from Pages.
 
-## Local development
-
-### Regional landing pages
+## Regional landing pages
 
 The public landing page uses a browser request to [Country](https://country.is/) to pick a market. That service sees the visitor's IP address. The page uses only the country code and sends neither cookies nor a referrer. A URL or saved selection skips the lookup. The private workspace never calls this service.
 
 Choose a market in the header, or share a link such as [India in Hindi](https://tanzir71.github.io/loanassay/?market=IN&lang=hi) or [Pakistan in English](https://tanzir71.github.io/loanassay/?market=PK&lang=en). Choose Auto to clear the saved preference. The fallback uses the browser region if detection fails, then Bangladesh in English.
 
 The profiles in `src/landing/markets.ts` are editorial choices for lenders comparing SME records, credit reports and bank statements. Local identifiers and currencies are illustrative. Screens show the original Bangladesh example. Check translations and terminology locally before a market launch.
+
+## Landing page development
 
 Use Node.js 22.12 or later and npm.
 
@@ -47,7 +65,8 @@ Vite builds the site in `dist/` and previews it at [localhost:4173/loanassay/](h
 
 ## Source
 
-- `src/landing/` contains the two locales and the setup prompt.
+- `src/landing/` contains the market profiles, translations and setup prompt.
+- `src/app/` contains the authenticated React workspace. `server/` implements its API and the local processing pipeline. `tests/` contains API and browser checks.
 - `src/tokens.css` and `src/components/` define the shared styles and React components.
 - `public/screens/` contains the sample case, queue, dashboard, access and field mapping screens.
 

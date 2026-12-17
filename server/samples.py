@@ -152,6 +152,7 @@ def load_samples(db, me):
                 debt=1000000,
                 collateral=6.48e6,
                 sector=55,
+                icrrs=4 if not i else 0,
                 management=86,
             ),
             flows=[
