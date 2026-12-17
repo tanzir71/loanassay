@@ -146,12 +146,12 @@ def load_samples(db, me):
             sampleScores=[auth, cib, 63 if not i else min(99, cib + 6)],
             parties=example_parties(name, code, i == 0),
             financial=dict(
-                turnover=58e6,
+                turnover=58e6 if i in (0, 6) else 18e6,
                 tax=12e6,
                 net=1180000,
                 debt=1000000,
                 collateral=6.48e6,
-                sector=68,
+                sector=55,
                 management=86,
             ),
             flows=[
@@ -235,6 +235,35 @@ def load_samples(db, me):
                     reader="Sample",
                     text="Synthetic training example",
                     source="Bank pull" if j == 1 else "Applicant",
+                )
+            )
+        c["history"] = [
+            dict(
+                by=me["id"],
+                at=c["created"] + (6 + i) * 60,
+                operation="attach",
+                reason="Sample intake",
+                state="",
+            )
+        ]
+        if stage in ("Approved", "Rejected", "With checker"):
+            c["history"].append(
+                dict(
+                    by=me["id"],
+                    at=c["created"] + 2400,
+                    operation="recommend",
+                    reason="Sample review",
+                    state="Reject" if stage == "Rejected" else "Approve",
+                )
+            )
+        if stage in ("Approved", "Rejected"):
+            c["history"].append(
+                dict(
+                    by="Training checker",
+                    at=c["created"] + 3600,
+                    operation="decision",
+                    reason="Synthetic example",
+                    state=stage,
                 )
             )
         save(db, c, me["id"], "Sample file reviewed · " + stage)

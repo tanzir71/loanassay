@@ -1,0 +1,351 @@
+.spacer {
+  margin-left: auto;
+}
+.topbar input.grow:not([type]) {
+  background: #18283b;
+  color: white;
+  max-width: 360px;
+  padding: 5px 10px;
+}
+.topbar input::placeholder,
+.wide-label {
+  color: #a5b2c3;
+}
+.topbar .top-action {
+  white-space: nowrap;
+}
+.topbar .tenant,
+.topbar code,
+.topbar .top-action {
+  white-space: nowrap;
+}
+.tight {
+  gap: 5px;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+summary {
+  cursor: pointer;
+}
+.num {
+  text-align: right;
+  font: 11px var(--mono);
+}
+.cut {
+  white-space: nowrap;
+  max-width: 190px;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+fieldset .cut {
+  max-width: 155px;
+}
+.panel .compact {
+  padding: 8px;
+}
+.panel .compact button {
+  padding: 2px;
+}
+.mini {
+  display: inline-flex;
+  max-width: 64px;
+}
+.tiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1px;
+  background: var(--line);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.tiles > * {
+  background: white;
+  flex: 1;
+  min-width: 145px;
+}
+.tiles .la-kpi {
+  align-items: center;
+  gap: 2px 4px;
+  padding: 10px 14px;
+}
+.la-kpi__viz {
+  height: 30px;
+  display: flex;
+  align-items: center;
+}
+.la-kpi__value {
+  font-size: 18px;
+}
+.tiles h4 {
+  margin-bottom: 4px;
+}
+.bars {
+  height: 70px;
+  margin: 8px 0;
+  display: flex;
+  gap: 3px;
+  align-items: end;
+  background: repeating-linear-gradient(to top, var(--soft) 0 1px, transparent 1px 23px);
+}
+.bars span {
+  flex: 1;
+  position: relative;
+}
+.bars i {
+  position: absolute;
+  inset: 0 0 auto;
+  background: var(--red);
+}
+.distribution {
+  display: flex;
+  gap: 2px;
+  margin: 10px 0;
+  height: 14px;
+}
+.distribution span {
+  border-radius: 2px;
+}
+.charts .panel {
+  padding: 12px 14px;
+}
+.charts code,
+.steps code,
+.method code,
+.muted {
+  color: var(--muted);
+}
+.filters select {
+  max-width: 110px;
+  padding: 7px;
+  font-size: 11px;
+}
+.filters .la-tab {
+  padding: 0 9px;
+}
+.queue td,
+.queue th {
+  padding: 4px 6px;
+}
+.queue td {
+  font-size: 11.5px;
+}
+.queue th {
+  padding-block: 7px;
+}
+.queue tr {
+  cursor: pointer;
+}
+.queue input {
+  height: 11px;
+  width: 11px;
+  accent-color: var(--teal);
+}
+.queue td.product {
+  max-width: 110px;
+}
+.queue td.signal {
+  max-width: 142px;
+}
+.queue .la-track {
+  width: 44px;
+  height: 4px;
+}
+.doc-ticks {
+  display: inline-flex;
+  gap: 2px;
+}
+.doc-ticks i {
+  width: 4px;
+  height: 10px;
+  background: var(--line);
+  border-radius: 1.5px;
+}
+.doc-ticks .filled {
+  background: #203b61;
+}
+.steps {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+}
+.steps button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  position: relative;
+}
+.steps b,
+.tileIcon {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 5px;
+  background: var(--soft);
+  z-index: 1;
+}
+.steps button:not(:last-child):after {
+  content: '';
+  position: absolute;
+  height: 2px;
+  background: var(--line);
+  top: 17px;
+  left: 50%;
+  width: 100%;
+}
+.steps button:has(.done):after,
+.steps .done {
+  background: var(--green);
+  color: white;
+}
+.steps .current,
+.selected .tileIcon,
+.target.on {
+  background: var(--navy);
+  color: white;
+}
+.method {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+}
+.method p {
+  min-height: 70px;
+}
+.method .tileIcon {
+  background: white;
+  font-size: 16px;
+}
+.target.on b,
+.target.on code {
+  color: white;
+}
+.target * {
+  pointer-events: none;
+}
+.la-drop.capture > * {
+  pointer-events: auto;
+}
+.capture .row {
+  justify-content: center;
+}
+.stretch {
+  align-items: stretch;
+}
+.paper {
+  width: 32px;
+  height: 43px;
+  border: 5px solid white;
+  background: repeating-linear-gradient(180deg, #cbd4df 0 2px, white 2px 5px);
+}
+.tray {
+  position: fixed;
+  right: 22px;
+  bottom: 24px;
+  background: var(--ink);
+  color: white;
+  padding: 16px;
+  width: min(400px, 95vw);
+  border-radius: 6px;
+  z-index: 15;
+  max-height: 80vh;
+  overflow: auto;
+}
+.tray b,
+.tray button.la-btn--ghost {
+  color: white;
+}
+.tray progress {
+  accent-color: #7fdde3;
+  width: 100%;
+}
+.tray small,
+.tray code {
+  color: #a4b3c3;
+}
+.traymatch {
+  background: #18283b;
+  padding: 12px;
+  border-radius: 4px;
+}
+.public-upload {
+  max-width: 460px;
+  margin: 10vh auto;
+}
+@media (max-width: 1260px) {
+  .topbar .wide-label {
+    display: none;
+  }
+  .queue td,
+  .queue th {
+    padding-inline: 4px;
+  }
+  .queue td.cut {
+    max-width: 125px;
+  }
+  .queue td.product,
+  .queue td.signal {
+    max-width: 89px;
+  }
+  .filters {
+    gap: 4px;
+  }
+  .filters .la-tab {
+    padding-inline: 6px;
+  }
+  .tiles .la-kpi {
+    padding: 9px;
+  }
+  .filters select {
+    max-width: 95px;
+  }
+}
+@media (max-width: 900px) {
+  .steps {
+    grid-template-columns: repeat(3, 1fr);
+    row-gap: 15px;
+  }
+  .steps button:nth-child(3):after {
+    display: none;
+  }
+  .filters .la-tabs {
+    max-width: 100%;
+  }
+  .method {
+    padding: 10px;
+  }
+  .method p {
+    min-height: 0;
+  }
+  .tiles > * {
+    flex-basis: 30%;
+  }
+}
+@media (max-width: 600px) {
+  .tiles > * {
+    flex-basis: 46%;
+  }
+  .topbar .top-action,
+  .topbar .hamburger {
+    padding: 8px;
+  }
+  .steps {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .steps button:after {
+    display: none;
+  }
+  .la-drop.capture {
+    padding: 14px;
+  }
+  .tray {
+    right: 2vw;
+  }
+  .toast {
+    width: 90vw;
+    overflow-wrap: anywhere;
+  }
+}

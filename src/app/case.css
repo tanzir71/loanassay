@@ -1,0 +1,240 @@
+.case-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+.case-head .grow {
+  min-width: 275px;
+}
+.case-meters {
+  display: flex;
+  flex-wrap: wrap;
+  background: #f6f8fa;
+  border-radius: 4px;
+}
+.case-meters > div {
+  padding: 10px 14px;
+  min-width: 120px;
+  border-right: 1px solid var(--line);
+}
+.case-meters .row {
+  height: 38px;
+}
+.case-meters b {
+  font-size: 14px;
+}
+.risk-top,
+.risk-bottom,
+.cib-grid,
+.history-grid {
+  display: grid;
+  gap: var(--gap);
+  grid-template-columns: 29fr 40fr 30fr;
+}
+.risk-bottom {
+  grid-template-columns: minmax(0, 48fr) minmax(0, 26fr) minmax(0, 26fr);
+}
+.cib-grid {
+  grid-template-columns: 23% minmax(0, 1fr);
+}
+.history-grid {
+  grid-template-columns: minmax(0, 1fr) 185px;
+}
+.gauge {
+  height: 164px;
+  width: 100%;
+  display: block;
+}
+.dial {
+  position: relative;
+  text-align: center;
+}
+.dial span {
+  position: absolute;
+  bottom: 13px;
+  left: 0;
+  right: 0;
+}
+.notice {
+  font-size: 11px;
+  text-align: left;
+  background: var(--tint);
+  padding: 8px;
+  border-radius: 3px;
+}
+.notice.warning {
+  color: var(--red);
+  background: var(--la-orange-tint);
+}
+.factor {
+  display: grid;
+  grid-template-columns: 1fr 1fr 32px 26px;
+  gap: 8px;
+  align-items: center;
+}
+.factor code {
+  text-align: right;
+}
+.factor .la-track,
+.history-grid .la-track {
+  width: 100%;
+  height: 7px;
+}
+.count {
+  text-align: left;
+  border-radius: 4px;
+  font-size: 11px;
+  padding: 8px;
+}
+.count strong {
+  font-size: 18px;
+  color: inherit;
+  display: block;
+}
+.flagitem {
+  text-align: left;
+  border-left: 3px solid;
+  padding: 1px 8px;
+}
+.docline {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  width: 100%;
+  padding: 4px 7px;
+  font-size: 11.5px;
+}
+.docline .cut {
+  max-width: none;
+}
+.docline:nth-child(odd) {
+  background: #f8fafb;
+}
+.docline small,
+.timeline code {
+  display: block;
+  color: var(--muted);
+  font-size: 10.5px;
+}
+.ratings {
+  gap: 21px;
+}
+.timeline {
+  padding-left: 5px;
+  max-height: 365px;
+  overflow: auto;
+}
+.timeline div {
+  position: relative;
+  border-left: 1px solid var(--line);
+  padding: 0 0 13px 14px;
+  overflow-wrap: anywhere;
+}
+.timeline div:before {
+  content: '';
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  left: -4.5px;
+  top: 3px;
+  background: var(--teal);
+  border-radius: 50%;
+}
+.timeline div:first-child:before {
+  background: var(--navy);
+}
+.party {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.party.selected {
+  border-left: 3px solid var(--teal);
+}
+.ticks {
+  display: flex;
+  gap: 1px;
+}
+.ticks i {
+  height: 12px;
+  width: 4px;
+  border-radius: 1px;
+}
+.tiles.smalltiles > * {
+  min-width: 120px;
+  display: grid;
+  grid-template-columns: 1fr;
+  padding: 10px 12px;
+  gap: 3px;
+}
+.smalltiles .la-kpi__value {
+  font-size: 16px;
+}
+.smalltiles .la-kpi__viz {
+  height: 16px;
+}
+.dense th,
+.dense td {
+  padding: 5px 8px;
+  font-size: 11px;
+}
+.dense th {
+  font-size: 10px;
+}
+.dense input {
+  min-width: 110px !important;
+}
+.history {
+  display: grid;
+  grid-template-columns: 150px repeat(24, minmax(12px, 1fr));
+  align-items: center;
+  gap: 2px;
+}
+.history i {
+  height: 12px;
+  border-radius: 2px;
+}
+.history-grid .panel {
+  gap: 6px;
+}
+pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 1150px) {
+  .case-meters > div {
+    min-width: 90px;
+    padding: 7px;
+  }
+  .risk-top,
+  .risk-bottom {
+    grid-template-columns: 1fr 1fr;
+  }
+  .risk-top > :last-child,
+  .risk-bottom > :first-child {
+    grid-column: 1/-1;
+  }
+  .history-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 760px) {
+  .risk-top,
+  .risk-bottom,
+  .cib-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .case-meters > div {
+    width: 50%;
+  }
+  .case-head .grow {
+    min-width: 200px;
+  }
+}

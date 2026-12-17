@@ -318,7 +318,18 @@ def queue(req: Request, q: str = ""):
             "types": TYPES,
             "layouts": {
                 key: get(db, "metrics:" + key)
-                for key in ["me:" + me["id"], "role:" + me["role"], "all"]
+                for key in [
+                    "me:" + me["id"],
+                    "all",
+                    *[
+                        "role:" + r
+                        for r in (
+                            get(db, "roles", defaults())
+                            if can(me, "manage")
+                            else [me["role"]]
+                        )
+                    ],
+                ]
             },
             "roles": list(get(db, "roles", defaults())),
             "lastPull": get(db, "lastPull", 0),
@@ -529,8 +540,19 @@ def trail(req: Request, ref: str = ""):
         ]
 
 
+class Metric(Input):
+    label: str = Field(min_length=1, max_length=32)
+    viz: Literal["Trend", "Ring", "Bullet", "Class", "Severity"]
+    filter: (
+        Literal["Authenticity below", "Amount above", "Age over (days)", "Risk above"]
+        | None
+    ) = None
+    product: str = ""
+    limit: float = Field(default=0, ge=0, le=10**14)
+
+
 @api.post("/layouts")
-def layout(req: Request, scope: str, items: list[dict] | None = None):
+def layout(req: Request, scope: str, items: list[Metric] | None = None):
     with transaction() as db:
         me = user(db, req)
         require(
@@ -544,10 +566,10 @@ def layout(req: Request, scope: str, items: list[dict] | None = None):
             )
         )
         require(
-            items is None or (1 <= len(items) <= 6 and len(encode(items)) < 4096),
+            items is None or 1 <= len(items) <= 6,
             "Pick up to six metrics",
             422,
         )
-        put(db, "metrics:" + scope, items)
+        put(db, "metrics:" + scope, [m.model_dump() for m in items] if items else None)
         audit(db, me["id"], "Dashboard layout saved")
         return True

@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { createRoot } from 'react-dom/client';
 import '../tokens.css';
 import '../components/components.css';
@@ -6,6 +6,14 @@ import './workspace.css';
 import mark from './assets/logo.svg';
 import done from './assets/done.svg';
 import { api, go, Button, Form, Field, Context, type Info, type Session } from './ui';
+import { Queue, Customize } from './Queue';
+import { Overview } from './Overview';
+import { NewCase, Tray, Drop, Applicant } from './Intake';
+import { useBank, useLoad } from './ui';
+import { DeskContext, review, flagged, type Queue as Rows, type Upload } from './model';
+import upload from './assets/upload.svg';
+import './desk.css';
+import { Case, Audit } from './Case';
 import { Team } from './Team';
 
 const Brand = () => (
@@ -150,7 +158,7 @@ function App() {
     [loading, wait] = useState(true);
   const [path, navigate] = useState(location.hash.slice(1)),
     [message, notify] = useState('');
-  const [menu, toggle] = useState(false);
+
   const refresh = useCallback(
     () =>
       api<Session>('me')
@@ -164,7 +172,7 @@ function App() {
   useEffect(() => {
     const change = () => {
       navigate(location.hash.slice(1));
-      toggle(false);
+
       window.scrollTo(0, 0);
     };
     const clear = () => sign(undefined);
@@ -188,25 +196,207 @@ function App() {
     return () => clearTimeout(id);
   }, [message]);
   if (!info || loading) return <div className="panel">{message || 'Opening LoanAssay…'}</div>;
+  if (path.startsWith('submit/')) return <Applicant bank={info.bank} token={path.split('/')[1]} />;
   if (!session) return <Login info={info} success={refresh} />;
-  const { me, steps } = session,
+  const { me } = session,
     allowed = (k: string) => ['full', 'scoped'].includes(me.permissions[k]);
-  const route = (path || 'team').split('/');
+  const route = (path || (allowed('manage') ? 'overview' : 'cases')).split('/');
+  return (
+    <Context.Provider value={{ ...session, info, route, refresh, notify, allowed }}>
+      <Desk logout={() => sign(undefined)} />
+      {message && (
+        <button role="status" className="toast" onClick={() => notify('')}>
+          {message} ×
+        </button>
+      )}
+    </Context.Provider>
+  );
+}
+const empty: Upload = { documents: [], sheets: {}, matches: [] };
+function Desk({ logout }: { logout: () => void }) {
+  const { route, me, allowed, notify, info, steps } = useBank();
+  const [page, ref] = route,
+    [menu, toggle] = useState(false),
+    [search, query] = useState(''),
+    [term, setTerm] = useState(''),
+    [layout, customize] = useState(false);
+  const [data, reload] = useLoad<Rows>('cases' + (term ? '?q=' + encodeURIComponent(term) : ''));
+  const [batch, set] = useState<Upload>(empty),
+    [pendingFile, busy] = useState(''),
+    [show, tray] = useState(false),
+    [source, fileName] = useState('');
+  const [dragged, drag] = useState(0),
+    [active, over] = useState('new');
+  const picker = useRef<HTMLInputElement>(null),
+    target = useRef(''),
+    searchBox = useRef<HTMLInputElement>(null);
+  const defaultTarget =
+    page === 'case' ? 'attach/' + ref : ['new', 'bulk', 'attach'].includes(page) ? route.join('/') : 'new';
+  const pick = (to = defaultTarget) => {
+    target.current = to;
+    picker.current?.click();
+  };
+  const clear = () => {
+    set(empty);
+    fileName('');
+    tray(false);
+  };
+  const intake = async (files: File[], to = defaultTarget) => {
+    if (!files.length || pendingFile) return;
+    const all = [...batch.documents],
+      matches = [...batch.matches];
+    let sheets = batch.sheets;
+    let errors: string[] = [];
+    const bulk = files.some((f) => /\.(csv|xlsx)$/i.test(f.name));
+    const path = bulk ? 'bulk' : to === 'attach' && page === 'case' ? 'attach/' + ref : to;
+    if (['new', 'attach', 'bulk'].includes(page) || path === 'bulk') go(path);
+    tray(true);
+    try {
+      for (const file of files) {
+        busy(file.name);
+        const body = new FormData();
+        body.set('file', file);
+        try {
+          const r = await api<Upload>('upload', body);
+          if (Object.keys(r.sheets).length) {
+            sheets = r.sheets;
+            fileName(file.name);
+          }
+          for (const d of r.documents) {
+            if (!all.some((o) => o.sha === d.sha)) all.push(d);
+            else errors.push('Duplicate skipped · ' + d.file);
+          }
+          for (const m of r.matches) if (!matches.some((o) => o.ref === m.ref)) matches.push(m);
+          set({ documents: all.slice(), matches: matches.slice(), sheets });
+        } catch (e) {
+          errors.push(file.name + ' · ' + (e as Error).message);
+        }
+      }
+      if (errors.length) notify(errors.join(' / '));
+      if (all.length || Object.keys(sheets).length) {
+        go(path);
+        if (path !== 'new' || !matches.length) tray(false);
+      } else tray(false);
+    } finally {
+      busy('');
+    }
+  };
+  useEffect(() => {
+    toggle(false);
+    reload();
+    if (page !== 'cases' && page !== 'review' && page !== 'flagged') {
+      query('');
+      setTerm('');
+    }
+  }, [route.join('/')]);
+  useEffect(() => {
+    const id = setTimeout(() => setTerm(search.trim()), 240);
+    return () => clearTimeout(id);
+  }, [search]);
+  useEffect(() => {
+    const shortcut = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        searchBox.current?.focus();
+      }
+    };
+    const enter = (e: DragEvent) => {
+      if (!e.dataTransfer?.types.includes('Files')) return;
+      e.preventDefault();
+      if (!dragged && allowed('start')) {
+        over(defaultTarget.split('/')[0]);
+        drag(e.dataTransfer.items.length || 1);
+      }
+    };
+    const leave = (e: DragEvent) => {
+      if (
+        !e.relatedTarget &&
+        (e.clientX <= 0 || e.clientY <= 0 || e.clientX >= innerWidth || e.clientY >= innerHeight)
+      )
+        drag(0);
+    };
+    const drop = (e: DragEvent) => {
+      if (!e.dataTransfer?.files.length) return;
+      e.preventDefault();
+      drag(0);
+      if (allowed('start')) intake([...e.dataTransfer.files], dragged ? active : defaultTarget);
+    };
+    window.addEventListener('keydown', shortcut);
+    window.addEventListener('dragover', enter);
+    window.addEventListener('dragleave', leave);
+    window.addEventListener('drop', drop);
+    return () => {
+      window.removeEventListener('keydown', shortcut);
+      window.removeEventListener('dragover', enter);
+      window.removeEventListener('dragleave', leave);
+      window.removeEventListener('drop', drop);
+    };
+  });
+  if (!data) return <div className="panel">Opening workspace…</div>;
+  const loanAccess = allowed('see') || allowed('start'),
+    rows = data.items;
+  const current = ['new', 'case', 'attach', 'bulk'].includes(page) ? 'cases' : page;
+
   const nav = (key: string, label: string, count?: number) => (
-    <button className={route[0] === key ? 'active' : ''} onClick={() => go(key)}>
+    <button className={current === key ? 'active' : ''} onClick={() => go(key)}>
       {label}
       {steps.includes(key) ? <img src={done} alt="Completed" /> : <span>{count}</span>}
     </button>
   );
   return (
-    <Context.Provider value={{ ...session, info, route, refresh, notify, allowed }}>
+    <DeskContext.Provider
+      value={{
+        ...data,
+        ...batch,
+        source,
+        reload,
+        intake,
+        pendingFile,
+        pick,
+        clear,
+        change: (documents) => set({ ...batch, documents }),
+        search,
+        query,
+        customize: () => customize(true),
+      }}
+    >
       <header className="topbar">
         <Button className="hamburger" onClick={() => toggle(!menu)}>
           ☰
         </Button>
         <Brand />
         <span className="tenant">{info.bank} · SME Division</span>
-        <div className="grow" />
+        {loanAccess && (
+          <input
+            className="grow"
+            ref={searchBox}
+            value={search}
+            aria-label="Search cases"
+            onChange={(e) => {
+              query(e.target.value);
+              if (!['cases', 'review', 'flagged'].includes(page)) go('cases');
+            }}
+            placeholder="Search cases, CIF, TIN, NID ...   Ctrl K"
+          />
+        )}
+        <div className="spacer" />
+        <input
+          ref={picker}
+          hidden
+          multiple
+          type="file"
+          accept=".pdf,.jpg,.jpeg,.png,.heic,.heif,.zip,.csv,.xlsx"
+          onChange={(e) => {
+            intake([...(e.target.files || [])], target.current || defaultTarget);
+            e.target.value = '';
+          }}
+        />
+        {allowed('start') && (
+          <button className="row top-action" onClick={() => pick()}>
+            <img src={upload} alt="" />
+            Upload <span className="wide-label">or drop files anywhere</span>
+          </button>
+        )}
         <code>On-prem · {info.location}</code>
         <details className="account">
           <summary>
@@ -227,7 +417,7 @@ function App() {
               onClick={async () => {
                 await api('logout', {});
                 go('');
-                sign(undefined);
+                logout();
               }}
             >
               Sign out
@@ -236,6 +426,18 @@ function App() {
         </details>
       </header>
       <nav className={'rail ' + (menu ? 'open' : '')}>
+        <h4>Work</h4>
+        {nav('overview', 'Overview')}
+        {loanAccess && (
+          <>
+            {nav('cases', 'Cases', rows.length)}
+            {nav('review', 'Review queue', rows.filter(review).length)}
+            {allowed('see') && nav('flagged', 'Flagged', rows.filter(flagged).length)}
+            {allowed('start') && nav('bulk', 'Bulk upload')}
+          </>
+        )}
+        {(allowed('connect') || allowed('audit')) && <h4>Monitor</h4>}
+        {allowed('audit') && nav('audit', 'Audit log')}
         {allowed('manage') && (
           <>
             <h4>Setup</h4>
@@ -245,20 +447,26 @@ function App() {
         )}
       </nav>
       <main className="work" key={route.join('/')}>
-        {allowed('manage') ? (
+        {page === 'case' && loanAccess ? (
+          <Case />
+        ) : page === 'audit' && allowed('audit') ? (
+          <Audit />
+        ) : page === 'overview' ? (
+          <Overview />
+        ) : allowed('manage') && ['team', 'roles'].includes(page) ? (
           <Team />
+        ) : allowed('start') && ['new', 'attach'].includes(page) ? (
+          <NewCase />
+        ) : loanAccess ? (
+          <Queue />
         ) : (
-          <div className="panel">
-            Signed in as {me.role} · {me.id}
-          </div>
+          <Overview />
         )}
       </main>
-      {message && (
-        <button role="status" className="toast" onClick={() => notify('')}>
-          {message} ×
-        </button>
-      )}
-    </Context.Provider>
+      {layout && <Customize close={() => customize(false)} />}
+      {!!dragged && <Drop active={active} over={over} close={() => drag(0)} count={dragged} />}
+      {show && <Tray hide={() => tray(false)} />}
+    </DeskContext.Provider>
   );
 }
 createRoot(document.getElementById('root')!).render(<App />);

@@ -301,7 +301,7 @@ def assess(case):
         financial["sector"],
         financial["management"],
     ]
-    weights = [30, 25, 20, 10, 10, 5]
+    weights = [30, 20, 20, 15, 10, 5]
     risk = (
         None
         if None in factors[:3]

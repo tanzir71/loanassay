@@ -28,7 +28,7 @@ export type Staff = {
   last: number;
 };
 export type Info = { bank: string; location: string; initialized: boolean; sso: boolean; origin: string };
-export type Session = { me: Staff & Role; steps: string[]; shadow: boolean };
+export type Session = { me: Staff & Role; steps: string[]; sample: boolean; shadow: boolean };
 export type Workspace = Session & {
   info: Info;
   refresh: () => void;
