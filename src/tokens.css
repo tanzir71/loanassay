@@ -1,0 +1,63 @@
+/* LoanAssay design tokens. Source of truth: Figma file "Dharapat (Master File)",
+   page "Assay v2 — enterprise · Dec '26". Flat colour, no shadows, no outlines on cards. */
+@import '@fontsource/ibm-plex-sans/latin-400.css';
+@import '@fontsource/ibm-plex-sans/latin-500.css';
+@import '@fontsource/ibm-plex-sans/latin-600.css';
+@import '@fontsource/ibm-plex-mono/latin-400.css';
+@import '@fontsource/ibm-plex-mono/latin-500.css';
+@import '@fontsource/hind-siliguri/400.css';
+@import '@fontsource/hind-siliguri/500.css';
+@import '@fontsource/hind-siliguri/600.css';
+
+:root {
+  /* brand */
+  --la-navy: #01295f;
+  --la-ink: #0e1a27;
+  --la-teal: #0b7a87;
+  --la-teal-tint: #e8f6f7;
+
+  /* text */
+  --la-text: #3e4b5b;
+  --la-muted: #5f6b7a;
+  --la-faint: #8a95a3;
+
+  /* surfaces */
+  --la-canvas: #f2f4f6;
+  --la-card: #ffffff;
+  --la-row-alt: #fafbfc;
+  --la-fill: #f2f4f6;
+  --la-hairline: #dfe3e8;
+  --la-track: #edf0f3;
+
+  /* status */
+  --la-red: #b42318;      --la-red-tint: #fdecea;
+  --la-orange: #d9773a;   --la-orange-tint: #fdf0e7;
+  --la-amber: #c98a14;    --la-amber-strong: #9a6b00; --la-amber-tint: #fdf6e3; --la-amber-soft: #e9c46a;
+  --la-green: #1a7f52;    --la-green-tint: #e7f4ec;
+  --la-blue: #2463d6;     --la-blue-tint: #eaf1fd;
+
+  /* CIB classes: UC, SMA, SS, DF, BL */
+  --la-cib-uc: #1a7f52;  --la-cib-uc-bg: #e7f4ec;
+  --la-cib-sma: #9a6b00; --la-cib-sma-bg: #fdf6e3;
+  --la-cib-ss: #b5541c;  --la-cib-ss-bg: #fdf0e7;
+  --la-cib-df: #b42318;  --la-cib-df-bg: #fdecea;
+  --la-cib-bl: #ffffff;  --la-cib-bl-bg: #5c1610;
+
+  /* type: body 10–13 px, headings 17–18 px. Nothing larger inside the app. */
+  --la-font: 'IBM Plex Sans', 'Hind Siliguri', system-ui, sans-serif;
+  --la-mono: 'IBM Plex Mono', 'Hind Siliguri', ui-monospace, monospace;
+  --la-fs-micro: 10px;   /* column heads, axis labels */
+  --la-fs-small: 11px;   /* meta, chips */
+  --la-fs-body: 12px;    /* table cells, body */
+  --la-fs-tab: 13px;     /* tabs, buttons */
+  --la-fs-title: 17px;   /* page titles */
+  --la-fs-kpi: 18px;     /* KPI numbers */
+
+  /* shape */
+  --la-radius: 4px;
+  --la-radius-sm: 2px;
+  --la-space-1: 4px; --la-space-2: 8px; --la-space-3: 12px; --la-space-4: 16px; --la-space-5: 24px;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; font-family: var(--la-font); color: var(--la-text); background: var(--la-canvas); -webkit-font-smoothing: antialiased; }

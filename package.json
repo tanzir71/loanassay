@@ -1,0 +1,41 @@
+{
+  "name": "loanassay",
+  "version": "0.1.0",
+  "private": true,
+  "description": "LoanAssay: open-source SME loan document checks for banks. Landing page and component library.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "typecheck": "tsc --noEmit",
+    "build": "vite build",
+    "preview": "vite preview",
+    "storybook": "storybook dev -p 6006",
+    "build-storybook": "storybook build -o storybook-static",
+    "build:pages": "vite build && storybook build -o dist/storybook --quiet"
+  },
+  "dependencies": {
+    "@fontsource/hind-siliguri": "^5.3.1",
+    "@fontsource/ibm-plex-mono": "^5.3.2",
+    "@fontsource/ibm-plex-sans": "^5.3.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@storybook/react-vite": "^11.0.7",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "storybook": "^11.0.7",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.4"
+  },
+  "homepage": "https://tanzir71.github.io/loanassay/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/tanzir71/loanassay.git"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
