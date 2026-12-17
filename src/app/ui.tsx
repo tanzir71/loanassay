@@ -1,5 +1,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import { Button, type Access } from '../components';
+import { api } from './workspace-api';
+export { api };
 export {
   Button,
   Tag,
@@ -30,6 +32,7 @@ export type Staff = {
 export type Info = { bank: string; location: string; initialized: boolean; sso: boolean; origin: string };
 export type Session = { me: Staff & Role; steps: string[]; sample: boolean; shadow: boolean };
 export type Workspace = Session & {
+  publicDemo?: boolean;
   info: Info;
   refresh: () => void;
   notify: (s: string) => void;
@@ -64,23 +67,6 @@ export function csv(name: string, rows: (string | number)[][]) {
     )
     .join('\r\n');
   download(name, '\uFEFF' + text);
-}
-export async function api<T>(path: string, body?: unknown): Promise<T> {
-  const form = body instanceof FormData;
-  const r = await fetch('/api/' + path, {
-    method: body === undefined ? 'GET' : 'POST',
-    headers: {
-      'X-LoanAssay': '1',
-      ...(!form && body !== undefined ? { 'Content-Type': 'application/json' } : {}),
-    },
-    body: form ? body : JSON.stringify(body),
-  });
-  if (!r.ok) {
-    if (r.status === 401 && path !== 'login') window.dispatchEvent(new Event('signedout'));
-    const error = await r.json().catch(() => ({}));
-    throw new Error(error.detail || 'The server could not complete the request.');
-  }
-  return r.json();
 }
 export function useLoad<T>(path: string) {
   const [data, setData] = useState<T>();

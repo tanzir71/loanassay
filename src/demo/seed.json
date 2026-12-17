@@ -1,0 +1,624 @@
+{
+  "cases": [
+    [
+      "Nizam & Brothers Feed Mills",
+      45,
+      34,
+      "SMA",
+      58,
+      "Under review",
+      "Balance break · 15→18 Nov"
+    ],
+    [
+      "Rahman Agro Processing",
+      120,
+      92,
+      "UC",
+      86,
+      "With checker",
+      ""
+    ],
+    [
+      "Sylhet Tea Traders",
+      30,
+      68,
+      "UC",
+      74,
+      "Awaiting docs",
+      "Licence call-back pending"
+    ],
+    [
+      "Meghna Packaging",
+      75,
+      41,
+      "SS",
+      44,
+      "Under review",
+      "Font subset split · p.3"
+    ],
+    [
+      "Karim Textiles",
+      15,
+      88,
+      "UC",
+      91,
+      "Approved",
+      ""
+    ],
+    [
+      "Bogura Cold Storage",
+      240,
+      61,
+      "BL",
+      22,
+      "Rejected",
+      "BL under PG role"
+    ],
+    [
+      "Chattogram Steel Works",
+      90,
+      57,
+      "UC",
+      69,
+      "Under review",
+      "Turnover 2.1× statements"
+    ],
+    [
+      "Dhaka Pharma Distributors",
+      50,
+      95,
+      "UC",
+      88,
+      "Approved",
+      ""
+    ],
+    [
+      "Jessore Jute Crafts",
+      22,
+      70,
+      "SMA",
+      61,
+      "Awaiting docs",
+      "Statement > 30 days old"
+    ],
+    [
+      "Khulna Shrimp Exports",
+      110,
+      29,
+      "DF",
+      30,
+      "Flagged",
+      "Page rewritten after issue"
+    ],
+    [
+      "Rangpur Rice Mills",
+      60,
+      84,
+      "UC",
+      82,
+      "With checker",
+      ""
+    ],
+    [
+      "Comilla Furniture House",
+      18,
+      66,
+      "UC",
+      71,
+      "Under review",
+      "Round deposits 34%"
+    ],
+    [
+      "Narayanganj Knit Fabrics",
+      85,
+      90,
+      "UC",
+      90,
+      "Approved",
+      ""
+    ],
+    [
+      "Gazipur Poultry Farm",
+      12,
+      48,
+      "SMA",
+      55,
+      "Awaiting docs",
+      "Account opened 9 days ago"
+    ]
+  ],
+  "principal": [
+    {
+      "type": "Applicant",
+      "name": "Nizam & Brothers Feed Mills",
+      "date": -777600,
+      "code": "SMA",
+      "facilities": [
+        {
+          "kind": "Long-term · installment",
+          "lender": "Teesta Bank",
+          "limit": 120.0,
+          "outstanding": 96.2,
+          "overdue": 0.0,
+          "code": "UC",
+          "history": [
+            "UC",
+            "UC",
+            "UC",
+            "UC",
+            "UC",
+            "UC",
+            "UC",
+            "UC",
+            "UC",
+            "UC",
+            "UC",
+            "UC",
+            "UC",
+            "UC",
+            "UC",
+            "UC",
+            "UC",
+            "UC",
+            "UC",
+            "UC",
+            "UC",
+            "UC",
+            "UC",
+            "UC"
+          ]
+        },
+        {
+          "kind": "Long-term · installment",
+          "lender": "Karnaphuli",
+          "limit": 60.0,
+          "outstanding": 25.2,
+          "overdue": 0.0,
+          "code": "UC",
+          "history": [
+            "UC",
+            "UC",
+            "UC",
+            "UC",
+            "UC",
+            "UC",
+            "UC",
+            "UC",
+            "UC",
+            "UC",
+            "UC",
+            "UC",
+            "UC",
+            "UC",
+            "UC",
+            "UC",
+            "UC",
+            "UC",
+            "UC",
+            "UC",
+            "UC",
+            "UC",
+            "UC",
+            "UC"
+          ]
+        },
+        {
+          "kind": "Short-term · CC",
+          "lender": "Dhaleshwari",
+          "limit": 78.0,
+          "outstanding": 74.5,
+          "overdue": 6.8,
+          "code": "SMA",
+          "history": [
+            "UC",
+            "UC",
+            "UC",
+            "UC",
+            "UC",
+            "UC",
+            "UC",
+            "UC",
+            "UC",
+            "UC",
+            "UC",
+            "UC",
+            "UC",
+            "UC",
+            "UC",
+            "UC",
+            "UC",
+            "UC",
+            "UC",
+            "SMA",
+            "SMA",
+            "SMA",
+            "SMA",
+            "SMA"
+          ]
+        },
+        {
+          "kind": "Short-term · OD",
+          "lender": "Rupsha",
+          "limit": 32.0,
+          "outstanding": 30.3,
+          "overdue": 0.0,
+          "code": "UC",
+          "history": [
+            "UC",
+            "UC",
+            "UC",
+            "UC",
+            "UC",
+            "UC",
+            "UC",
+            "UC",
+            "UC",
+            "UC",
+            "UC",
+            "UC",
+            "UC",
+            "UC",
+            "UC",
+            "UC",
+            "UC",
+            "UC",
+            "UC",
+            "UC",
+            "UC",
+            "UC",
+            "UC",
+            "SMA"
+          ]
+        },
+        {
+          "kind": "Non-funded · LC",
+          "lender": "Teesta Bank",
+          "limit": 30.0,
+          "outstanding": 14.9,
+          "overdue": 0.0,
+          "code": "UC",
+          "history": [
+            "UC",
+            "UC",
+            "UC",
+            "UC",
+            "UC",
+            "UC",
+            "UC",
+            "UC",
+            "UC",
+            "UC",
+            "UC",
+            "UC",
+            "UC",
+            "UC",
+            "UC",
+            "UC",
+            "UC",
+            "UC",
+            "UC",
+            "UC",
+            "UC",
+            "UC",
+            "UC",
+            "UC"
+          ]
+        },
+        {
+          "kind": "Guarantee · PG",
+          "lender": "Surma Trust",
+          "limit": 25.0,
+          "outstanding": 22.3,
+          "overdue": 0.0,
+          "code": "UC",
+          "history": [
+            "UC",
+            "UC",
+            "UC",
+            "UC",
+            "UC",
+            "UC",
+            "UC",
+            "UC",
+            "UC",
+            "UC",
+            "UC",
+            "UC",
+            "UC",
+            "UC",
+            "UC",
+            "UC",
+            "UC",
+            "UC",
+            "UC",
+            "UC",
+            "SMA",
+            "SMA",
+            "SMA",
+            "SMA"
+          ]
+        }
+      ],
+      "npi": 1,
+      "recentNpi": 0,
+      "requests": 3,
+      "rescheduled": 0,
+      "terminated": 1,
+      "pg": 0,
+      "forced": true,
+      "stay": false,
+      "days": 47,
+      "emi": 9.6,
+      "extra": {},
+      "vintages": [
+        290.0,
+        260.0,
+        241.0
+      ]
+    },
+    {
+      "type": "Proprietor",
+      "name": "Individual · ••7781",
+      "date": -777600,
+      "code": "UC",
+      "facilities": [],
+      "npi": 0,
+      "recentNpi": 0,
+      "requests": 0,
+      "rescheduled": 0,
+      "terminated": 0,
+      "pg": 0,
+      "forced": false,
+      "stay": false,
+      "days": 0,
+      "emi": 0,
+      "extra": {},
+      "vintages": []
+    },
+    {
+      "type": "Guarantor 1",
+      "name": "Individual · ••2290",
+      "date": -777600,
+      "code": "SMA",
+      "facilities": [],
+      "npi": 0,
+      "recentNpi": 0,
+      "requests": 0,
+      "rescheduled": 0,
+      "terminated": 0,
+      "pg": 0,
+      "forced": false,
+      "stay": false,
+      "days": 0,
+      "emi": 0,
+      "extra": {},
+      "vintages": []
+    },
+    {
+      "type": "Sister concern",
+      "name": "Nizam Hatchery",
+      "date": -4233600,
+      "code": "UC",
+      "facilities": [],
+      "npi": 0,
+      "recentNpi": 0,
+      "requests": 0,
+      "rescheduled": 0,
+      "terminated": 0,
+      "pg": 0,
+      "forced": false,
+      "stay": false,
+      "days": 0,
+      "emi": 0,
+      "extra": {},
+      "vintages": []
+    }
+  ],
+  "rules": {
+    "weights": {
+      "Liability status": 37,
+      "Credit performance": 38,
+      "Requested facilities": 7,
+      "Performance under PG role": 6,
+      "Terminated facilities": 8,
+      "Loan and security mix": 4
+    },
+    "threshold": 40,
+    "maxAge": 30,
+    "version": 1,
+    "reject": [
+      "DF",
+      "BL",
+      "BLW"
+    ],
+    "refer": [
+      "SS"
+    ],
+    "bands": [
+      40,
+      60,
+      80
+    ],
+    "parameters": [
+      [
+        "Worst classification",
+        0,
+        1,
+        8,
+        4
+      ],
+      [
+        "Highest NPI",
+        0,
+        3,
+        6,
+        3
+      ],
+      [
+        "Overdue contracts %",
+        25,
+        50,
+        5,
+        3
+      ],
+      [
+        "Overdue long-term %",
+        5,
+        10,
+        6,
+        3
+      ],
+      [
+        "Overdue short-term %",
+        2,
+        5,
+        6,
+        3
+      ],
+      [
+        "Rescheduled",
+        0,
+        0,
+        4,
+        0
+      ],
+      [
+        "NPI in six months",
+        0,
+        0,
+        3,
+        0
+      ]
+    ]
+  },
+  "types": [
+    "NID",
+    "Trade licence",
+    "e-TIN",
+    "Bank statement",
+    "Audited financials",
+    "CIB report",
+    "Rent agreement",
+    "Land papers",
+    "RJSC documents",
+    "Partnership deed",
+    "BIN / VAT",
+    "Other"
+  ],
+  "products": [
+    "CMSME · Working capital",
+    "CMSME · Term loan",
+    "Women entrepreneur",
+    "Refinance scheme · 4% fund",
+    "Agri SME",
+    "Corporate · Group"
+  ],
+  "policy": {
+    "name": "CMSME · Working capital",
+    "tenor": 12,
+    "minimum": 0,
+    "maximum": 10000000000,
+    "cover": 1.5,
+    "checklist": [
+      {
+        "kind": "NID",
+        "party": "Owner, guarantors",
+        "condition": "Always",
+        "source": "EC gateway",
+        "checks": "OCR · photo match",
+        "days": 0,
+        "enabled": true
+      },
+      {
+        "kind": "Trade licence",
+        "party": "Applicant",
+        "condition": "Always",
+        "source": "Call-back",
+        "checks": "Template · QR",
+        "days": 365,
+        "enabled": true
+      },
+      {
+        "kind": "e-TIN",
+        "party": "Applicant",
+        "condition": "Above 5 lakh",
+        "source": "NBR return",
+        "checks": "Name · TIN · year",
+        "days": 365,
+        "enabled": true
+      },
+      {
+        "kind": "Bank statement",
+        "party": "Applicant",
+        "condition": "Always",
+        "source": "Issuer template",
+        "checks": "Forensics · cash flow",
+        "days": 30,
+        "enabled": true
+      },
+      {
+        "kind": "Audited financials",
+        "party": "Applicant",
+        "condition": "Above 40 lakh",
+        "source": "ICAB DVS",
+        "checks": "Turnover cross-check",
+        "days": 365,
+        "enabled": true
+      },
+      {
+        "kind": "CIB report",
+        "party": "Applicant, PG, concerns",
+        "condition": "Always",
+        "source": "CIB Online",
+        "checks": "Parse · scorecard",
+        "days": 30,
+        "enabled": true
+      },
+      {
+        "kind": "Rent agreement",
+        "party": "Applicant",
+        "condition": "Always",
+        "source": "Manual",
+        "checks": "Address match",
+        "days": 0,
+        "enabled": true
+      },
+      {
+        "kind": "Land papers",
+        "party": "Mortgagor",
+        "condition": "Secured only",
+        "source": "Land record",
+        "checks": "QR · encumbrance",
+        "days": 0,
+        "enabled": true
+      },
+      {
+        "kind": "RJSC documents",
+        "party": "Company",
+        "condition": "Limited company",
+        "source": "RJSC",
+        "checks": "Signature · directors",
+        "days": 0,
+        "enabled": true
+      },
+      {
+        "kind": "Partnership deed",
+        "party": "Firm",
+        "condition": "Partnership",
+        "source": "Manual",
+        "checks": "Partners",
+        "days": 0,
+        "enabled": true
+      },
+      {
+        "kind": "BIN / VAT",
+        "party": "Applicant",
+        "condition": "Optional",
+        "source": "Manual",
+        "checks": "Name · address",
+        "days": 0,
+        "enabled": false
+      }
+    ]
+  }
+}

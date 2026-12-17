@@ -4,6 +4,12 @@ LoanAssay supports document review for SME lending teams in Bangladesh. The [Eng
 
 The public site shows fictional cases. The self-hosted credit workspace runs separately with a private database. Use synthetic data for evaluation.
 
+## [Live demo](https://tanzir71.github.io/loanassay/demo/)
+
+Choose **Try live demo** on the landing page to open 14 fictional cases without signing in. Open **LN-26-0381** to investigate the statement mismatch, or choose **Decide as checker** to review a recommendation. You can change roles, load sample documents or a spreadsheet and inspect the audit log.
+
+The landing page and demo entry controls follow the visitor’s language. The case screens use English and the sample portfolio uses Bangladeshi taka. Use fictional details only. The demo runs entirely in the current tab with simulated imports and decisions. **Reset demo** or reload to discard changes. The private workspace requires its own sign-in.
+
 ## Private workspace
 
 ### Try the Docker installation
@@ -66,6 +72,7 @@ Vite builds the site in `dist/` and previews it at [localhost:4173/loanassay/](h
 ## Source
 
 - `src/landing/` contains the market profiles, translations and setup prompt.
+- `src/demo/` adapts the case screens to in-memory data. Regenerate the fictional seed with `python -m scripts.demo_data` from the repository root.
 - `src/app/` contains the authenticated React workspace. `server/` implements its API and the local processing pipeline. `tests/` contains API and browser checks.
 - `src/tokens.css` and `src/components/` define the shared styles and React components.
 - `public/screens/` contains the sample case, queue, dashboard, access and field mapping screens.
@@ -81,7 +88,7 @@ The examples in `src/stories/` cover brand and type, buttons, tags, CIB classes,
 GitHub Pages serves the committed `docs/` directory on `main` at `/loanassay/`. Repository Actions are disabled. There is no custom workflow.
 
 1. Run `npm ci` and `npm run stage:pages`. This type-checks both projects, builds into `dist/`, verifies the site assets and replaces the generated `docs/` directory.
-2. Run `npm run preview -- --outDir docs`. Check both languages, the setup prompt and the footer link to Storybook. The two Landing stories should show the sample screens.
+2. Run `npm run preview -- --outDir docs`. Run `python tests/demo_check.py` with Playwright Chromium installed. Check the language selector, setup prompt and footer link to Storybook. The two Landing stories should show the sample screens.
 3. Commit the source changes and regenerated `docs/` together and push to `main`. Pages serves the prebuilt files directly with `.nojekyll`.
 
 Use `npm run build:pages` to build both sites locally without changing the published files. Keep `node_modules/`, `dist/` and `storybook-static/` out of Git.

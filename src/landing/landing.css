@@ -206,3 +206,7 @@
  .lp-lang.country{max-width:104px}
  .lp.regional .lp-nav nav{flex-wrap:wrap}
 }
+
+.lp-demo { gap: 9px; }
+.lp[dir=rtl] .lp-demo svg { transform: scaleX(-1); }
+.lp-inline-demo { color: var(--la-navy); font-weight: 600; text-underline-offset: 4px; }

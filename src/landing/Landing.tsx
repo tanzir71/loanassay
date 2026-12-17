@@ -2,14 +2,16 @@ import { useEffect, useRef, useState } from 'react';
 import { Logo, Button } from '../components';
 import { REPO_URL, type Locale } from './content';
 import { markets, regional, type Region } from './markets';
+import { demoLabels } from './demoLabels';
 import './landing.css';
 
 const STEP_COLORS = ['#01295f', '#01295f', '#0b7a87', '#0b7a87', '#0b7a87', '#c98a14', '#1a7f52', '#1a7f52'];
 const PHASE_COLORS = ['#01295f', '#0b7a87', '#c98a14', '#1a7f52'];
 const pad = (n: number) => String(n).padStart(2, '0');
 
-/** Small visuals for the three problem cards. Mock data, shown in English in both locales. */
+/** Small visuals for the three problem cards. */
 function ProblemViz({ kind, region }: { kind: number; region: Region }) {
+  const bn = region.language === 'bn';
   if (region.code !== 'BD') {
     const { t, amount } = regional(region);
     const values = [1200000, 3100000, 5800000];
@@ -51,10 +53,10 @@ function ProblemViz({ kind, region }: { kind: number; region: Region }) {
   }
   if (kind === 0) {
     const rows: [string, string, boolean][] = [
-      ['15 Nov', '6,12,450', false],
-      ['18 Nov', '10,32,450', true],
-      ['21 Nov', '8,22,450', false],
-      ['26 Nov', '7,58,450', false],
+      [bn ? '১৫ নভেম্বর' : '15 Nov', bn ? '৬,১২,৪৫০' : '6,12,450', false],
+      [bn ? '১৮ নভেম্বর' : '18 Nov', bn ? '১০,৩২,৪৫০' : '10,32,450', true],
+      [bn ? '২১ নভেম্বর' : '21 Nov', bn ? '৮,২২,৪৫০' : '8,22,450', false],
+      [bn ? '২৬ নভেম্বর' : '26 Nov', bn ? '৭,৫৮,৪৫০' : '7,58,450', false],
     ];
     return (
       <div className="lp-viz" aria-hidden="true">
@@ -69,10 +71,10 @@ function ProblemViz({ kind, region }: { kind: number; region: Region }) {
   }
   if (kind === 1) {
     const rows: [string, string][] = [
-      ['RJSC certificate signature', '#1a7f52'],
-      ['Land record QR payload', '#1a7f52'],
-      ['Audited accounts DVS code', '#c98a14'],
-      ['Trade licence register', '#b42318'],
+      [bn ? 'আরজেএসসি সনদের স্বাক্ষর' : 'RJSC certificate signature', '#1a7f52'],
+      [bn ? 'খতিয়ানের কিউআর কোড' : 'Land record QR payload', '#1a7f52'],
+      [bn ? 'নিরীক্ষিত হিসাবের ডিভিএস কোড' : 'Audited accounts DVS code', '#c98a14'],
+      [bn ? 'ট্রেড লাইসেন্স রেজিস্টার' : 'Trade licence register', '#b42318'],
     ];
     return (
       <div className="lp-viz" aria-hidden="true">
@@ -86,9 +88,9 @@ function ProblemViz({ kind, region }: { kind: number; region: Region }) {
     );
   }
   const bars: [string, string, number, string][] = [
-    ['NBR return', '৳ 1.2 cr', 21, '#c4cbd3'],
-    ['Statements', '৳ 3.1 cr', 54, '#0b7a87'],
-    ['Audited', '৳ 5.8 cr', 100, '#b42318'],
+    [bn ? 'এনবিআর রিটার্ন' : 'NBR return', bn ? '৳ ১.২ কোটি' : '৳ 1.2 cr', 21, '#c4cbd3'],
+    [bn ? 'ব্যাংক স্টেটমেন্ট' : 'Statements', bn ? '৳ ৩.১ কোটি' : '৳ 3.1 cr', 54, '#0b7a87'],
+    [bn ? 'নিরীক্ষিত হিসাব' : 'Audited', bn ? '৳ ৫.৮ কোটি' : '৳ 5.8 cr', 100, '#b42318'],
   ];
   return (
     <div className="lp-viz" aria-hidden="true">
@@ -125,6 +127,9 @@ export function Landing({
   const prompt = useRef<HTMLPreElement>(null);
   const region = market || { code: 'BD', language: locale };
   const { code, language } = region;
+  const demoUrl =
+    (selectMarket ? import.meta.env.BASE_URL : '../') + 'demo/?market=' + code + '&lang=' + language;
+  const [demoLabel] = demoLabels(language);
   const { t, promptText, amount } = regional(region);
   const local = markets[code][1],
     nextLocale = language === 'en' ? local : 'en';
@@ -210,11 +215,19 @@ export function Landing({
             <h1>{t.title}</h1>
             <p className="lp-lead">{t.lead}</p>
             <div className="lp-cta">
-              <a className="lp-btn lp-btn--navy" href="#setup">
-                {t.ctaPrimary}
+              <a className="lp-btn lp-btn--navy lp-demo" href={demoUrl}>
+                <svg aria-hidden="true" width="15" height="15" viewBox="0 0 16 16">
+                  <path
+                    d="M3.5 2v12l10-6z"
+                    fill="currentColor"
+                    stroke="currentColor"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+                {demoLabel}
               </a>
-              <a className="lp-btn lp-btn--soft" href="#screens">
-                {t.ctaSecondary}
+              <a className="lp-btn lp-btn--soft" href="#setup">
+                {t.ctaPrimary}
               </a>
             </div>
             <ul className="lp-chips">
@@ -233,11 +246,19 @@ export function Landing({
             />
             <div className="lp-verdict">
               <div>
-                <strong>34</strong>
-                <span>{code === 'BD' ? 'Authenticity · high risk' : t.problem.cards[0].title}</span>
+                <strong>{language === 'bn' ? '৩৪' : '34'}</strong>
+                <span>
+                  {language === 'bn'
+                    ? 'সত্যতা যাচাই · উচ্চ ঝুঁকি'
+                    : code === 'BD'
+                      ? 'Authenticity · high risk'
+                      : t.problem.cards[0].title}
+                </span>
               </div>
               <p>
-                {code === 'BD' ? (
+                {language === 'bn' ? (
+                  '১৫ নভেম্বরের সমাপনী স্থিতি ৳ ৬,১২,৪৫০। ১৮ নভেম্বরের স্টেটমেন্টে অতিরিক্ত ৳ ৪,২০,০০০ দেখা যায়, যা ব্যাংকের রেকর্ডে নেই।'
+                ) : code === 'BD' ? (
                   '15 Nov closes at ৳ 6,12,450. 18 Nov adds ৳ 4,20,000 the issuer never recorded.'
                 ) : (
                   <bdi dir="ltr">
@@ -324,7 +345,12 @@ export function Landing({
         <section id="screens" className="lp-sec">
           <p className="lp-num">{t.screens.num}</p>
           <h2>{t.screens.title}</h2>
-          <p className="lp-sec__lead">{t.screens.lead}</p>
+          <p className="lp-sec__lead">
+            {t.screens.lead}{' '}
+            <a className="lp-inline-demo" href={demoUrl}>
+              {demoLabel}
+            </a>
+          </p>
           <div className="lp-grid lp-grid--2">
             {t.screens.items.map((s) => (
               <figure key={s.title} className="lp-shot">

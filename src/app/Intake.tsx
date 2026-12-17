@@ -222,7 +222,7 @@ export const labels: Record<string, string> = {
 };
 export const filesFor = (docs: Document[]) => Object.fromEntries(docs.map((d) => [d.id, d.kind]));
 export function NewCase() {
-  const { route, me, allowed, notify } = useBank(),
+  const { route, me, allowed, notify, publicDemo } = useBank(),
     { documents: docs, items, products, pick, pendingFile, intake, reload, clear, matches } = useDesk();
   const attaching = route[0] === 'attach',
     camera = useRef<HTMLInputElement>(null);
@@ -279,7 +279,9 @@ export function NewCase() {
         ) : (
           <input
             {...props}
-            type={numeric ? 'number' : k === 'nid' && !allowed('identity') ? 'password' : 'text'}
+            type={
+              numeric ? 'number' : k === 'nid' && !allowed('identity') && !publicDemo ? 'password' : 'text'
+            }
             min={k === 'amount' ? 1 : 0}
             step={numeric ? 'any' : undefined}
           />
@@ -316,44 +318,59 @@ export function NewCase() {
         </Button>
       </Header>
       <div className="stack">
-        <div className="la-drop capture">
-          <span className="la-drop__icon">
-            <img src={upload} alt="" />
-          </span>
-          <b className="la-drop__title">Drop the loan file here, or anywhere in LoanAssay</b>
-          <span>
-            Statements, licences, NID, audited accounts, CIB reports, land papers · PDF, JPG, PNG, HEIC or ZIP
-            · up to 200 MB each
-          </span>
-          <div className="row wrap">
+        {publicDemo ? (
+          <div className="la-drop capture">
+            <span className="la-drop__icon">
+              <img src={upload} alt="" />
+            </span>
+            <b className="la-drop__title">Try intake with sample documents</b>
+            <span>
+              Use the fictional file set below or enter made-up details. No files leave your browser.
+            </span>
             <Button variant="primary" onClick={() => pick(route.join('/'))}>
-              Browse files
-            </Button>
-            <Button onClick={() => camera.current?.click()}>Scan with phone</Button>
-            <input
-              hidden
-              type="file"
-              ref={camera}
-              accept="image/*"
-              capture="environment"
-              onChange={(e) => {
-                intake([...(e.target.files || [])], route.join('/'));
-                e.target.value = '';
-              }}
-            />
-            <Button variant="ghost" onClick={() => go('bulk')}>
-              Bulk import · ZIP or CSV
+              {attaching ? 'Load missing documents' : 'Load sample documents'}
             </Button>
           </div>
-          <div className="row wrap">
-            {['Sorted into the checklist', 'Read on this server', 'Missing items listed'].map((t) => (
-              <span key={t} className="row">
-                <img src={check} alt="" />
-                {t}
-              </span>
-            ))}
+        ) : (
+          <div className="la-drop capture">
+            <span className="la-drop__icon">
+              <img src={upload} alt="" />
+            </span>
+            <b className="la-drop__title">Drop the loan file here, or anywhere in LoanAssay</b>
+            <span>
+              Statements, licences, NID, audited accounts, CIB reports, land papers · PDF, JPG, PNG, HEIC or
+              ZIP · up to 200 MB each
+            </span>
+            <div className="row wrap">
+              <Button variant="primary" onClick={() => pick(route.join('/'))}>
+                Browse files
+              </Button>
+              <Button onClick={() => camera.current?.click()}>Scan with phone</Button>
+              <input
+                hidden
+                type="file"
+                ref={camera}
+                accept="image/*"
+                capture="environment"
+                onChange={(e) => {
+                  intake([...(e.target.files || [])], route.join('/'));
+                  e.target.value = '';
+                }}
+              />
+              <Button variant="ghost" onClick={() => go('bulk')}>
+                Bulk import · ZIP or CSV
+              </Button>
+            </div>
+            <div className="row wrap">
+              {['Sorted into the checklist', 'Read on this server', 'Missing items listed'].map((t) => (
+                <span key={t} className="row">
+                  <img src={check} alt="" />
+                  {t}
+                </span>
+              ))}
+            </div>
           </div>
-        </div>
+        )}
         <div className="aside stretch">
           <section className="panel stack">
             <div className="spread">
@@ -362,7 +379,11 @@ export function NewCase() {
             </div>
             <Documents docs={docs} />
             {!docs.length && !pendingFile && (
-              <p className="muted">You can also enter details by hand, then request the documents.</p>
+              <p className="muted">
+                {publicDemo
+                  ? 'You can also enter fictional details by hand.'
+                  : 'You can also enter details by hand, then request the documents.'}
+              </p>
             )}
             {matches.map((m) => (
               <button className="link" key={m.ref} onClick={() => go('attach/' + m.ref)}>

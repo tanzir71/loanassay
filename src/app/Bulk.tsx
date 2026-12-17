@@ -73,7 +73,7 @@ export function Steps({ labels, step }: { labels: string[]; step: number }) {
 }
 export function Bulk() {
   const { sheets, source, documents: docs, clear, pick, pendingFile, reload, products } = useDesk(),
-    { allowed, notify, me } = useBank();
+    { allowed, notify, me, publicDemo } = useBank();
   const [maps, refresh] = useLoad<Record<string, Mapping>>('mappings');
   const [sheet, choose] = useState(''),
     [view, tab] = useState('sheet'),
@@ -169,7 +169,7 @@ export function Bulk() {
         <Button variant="ghost" onClick={() => csv('applications.csv', template)}>
           Get template
         </Button>
-        <Button onClick={() => pick('bulk')}>Choose file</Button>
+        <Button onClick={() => pick('bulk')}>{publicDemo ? 'Load sample sheet' : 'Choose file'}</Button>
         {review && <Button onClick={() => check(undefined)}>Back to mapping</Button>}
         {!!rows.length && (
           <Button
@@ -193,7 +193,11 @@ export function Bulk() {
         <button className="la-drop" onClick={() => pick('bulk')}>
           <span className="la-drop__icon">⇧</span>
           <b>
-            {pendingFile ? 'Reading ' + pendingFile : 'Choose CSV, Excel or a ZIP of application folders'}
+            {pendingFile
+              ? 'Reading ' + pendingFile
+              : publicDemo
+                ? 'Load a fictional branch register'
+                : 'Choose CSV, Excel or a ZIP of application folders'}
           </b>
           <small>
             One application per row or folder. Use the application ID as the folder name to link files and
