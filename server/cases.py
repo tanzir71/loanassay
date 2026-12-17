@@ -329,7 +329,9 @@ def queue(req: Request, q: str = ""):
                     q
                     and q.casefold()
                     not in " ".join(
-                        c[k] for k in ("name", "ref", "tin", "nid", "cif", "external")
+                        c[k]
+                        for k in ("name", "ref", "tin", "nid", "cif", "external")
+                        if k != "nid" or can(me, "identity", c)
                     ).casefold()
                 ):
                     continue
@@ -355,6 +357,10 @@ def queue(req: Request, q: str = ""):
             },
             "roles": list(get(db, "roles", defaults())),
             "lastPull": get(db, "lastPull", 0),
+            "system": get(db, "connector", {}).get("system", ""),
+            "dead": db.execute(
+                "SELECT count(*) FROM jobs WHERE state='Dead letter'"
+            ).fetchone()[0],
             "pending": db.execute(
                 "SELECT count(*) FROM jobs WHERE state!='Done'"
             ).fetchone()[0],

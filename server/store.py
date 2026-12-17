@@ -102,6 +102,7 @@ def setup_db():
            ref TEXT, event TEXT, previous TEXT, hash TEXT);
         CREATE TABLE IF NOT EXISTS cases(ref TEXT PRIMARY KEY, external TEXT UNIQUE, revision INTEGER, data TEXT);
         CREATE TABLE IF NOT EXISTS uploads(id TEXT PRIMARY KEY, owner TEXT, ref TEXT, at INTEGER, sha TEXT, meta TEXT);
+        CREATE TABLE IF NOT EXISTS hooks(token TEXT PRIMARY KEY,expires INTEGER);
         CREATE TABLE IF NOT EXISTS grants(token TEXT PRIMARY KEY, owner TEXT, ref TEXT, expires INTEGER);
         CREATE TABLE IF NOT EXISTS saml(id TEXT PRIMARY KEY, request_id TEXT, until INTEGER);
         CREATE TABLE IF NOT EXISTS jobs(id INTEGER PRIMARY KEY, at INTEGER, ref TEXT, kind TEXT,

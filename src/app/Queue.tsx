@@ -1,3 +1,4 @@
+import { Pull } from './Sync';
 import { useState } from 'react';
 import {
   Modal,
@@ -459,8 +460,8 @@ function Graphs({ rows }: { rows: Loan[] }) {
   );
 }
 export function Queue() {
-  const { allowed, me, route } = useBank(),
-    { items, products, customize, search, query, lastPull, dead } = useDesk(),
+  const { allowed, me, route, sample, steps } = useBank(),
+    { items, products, customize, search, query, lastPull, dead, system, reload } = useDesk(),
     { own, forScope } = useLayout();
   const [product, productFilter] = useState(''),
     [branch, branchFilter] = useState(''),
@@ -546,6 +547,7 @@ export function Queue() {
             </Button>
           </>
         )}
+        <Pull />
       </Header>
       <div className="stack">
         {scores && (
@@ -556,7 +558,7 @@ export function Queue() {
                 return <KpiCell key={i} label={t.label} value={value} delta={note} viz={viz} />;
               })}
             </div>
-            <Graphs rows={rows} />
+            {items.length > 0 && <Graphs rows={rows} />}
           </>
         )}
         <div className="spread filters">
@@ -708,7 +710,31 @@ export function Queue() {
           </table>
           {!view.length && (
             <div className="panel">
-              No cases in this view.{' '}
+              {!items.length && !search ? (
+                <div className="empty stack">
+                  <h2>
+                    {system && !['CSV', 'Manual'].includes(system)
+                      ? 'Listening for applications'
+                      : 'No cases yet'}
+                  </h2>
+                  <small>
+                    {lastPull ? 'Last pull · ' + when(lastPull) : 'No pull recorded'} · {steps.length} of 6
+                    setup steps done
+                  </small>
+                  {sample && me.base === 'Maker' && (
+                    <Button
+                      onClick={async () => {
+                        await api('sample', {});
+                        reload();
+                      }}
+                    >
+                      Load sample cases
+                    </Button>
+                  )}
+                </div>
+              ) : (
+                'No cases in this view. '
+              )}
               {allowed('start') && (
                 <button className="link" onClick={() => go('new')}>
                   Start a case

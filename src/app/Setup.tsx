@@ -107,17 +107,15 @@ function Products({ config, save }: Props) {
               throw Error('Use the checklist export as a template');
             set({
               ...p,
-              checklist: rows
-                .slice(1)
-                .map(([kind, party, condition, source, checks, days, enabled]) => ({
-                  kind,
-                  party,
-                  condition,
-                  source,
-                  checks,
-                  days: +days,
-                  enabled: /true|yes|1|on/i.test(enabled),
-                })),
+              checklist: rows.slice(1).map(([kind, party, condition, source, checks, days, enabled]) => ({
+                kind,
+                party,
+                condition,
+                source,
+                checks,
+                days: +days,
+                enabled: /true|yes|1|on/i.test(enabled),
+              })),
             });
           }}
         />
@@ -615,14 +613,12 @@ function Verify({ config, save, reload }: Props) {
                       throw Error('Use the registry export as the template');
                     set({
                       ...r,
-                      templates: rows
-                        .slice(1)
-                        .map(([issuer, formats, marker, samples]) => ({
-                          issuer,
-                          formats,
-                          marker,
-                          samples: +samples,
-                        })),
+                      templates: rows.slice(1).map(([issuer, formats, marker, samples]) => ({
+                        issuer,
+                        formats,
+                        marker,
+                        samples: +samples,
+                      })),
                     });
                   }}
                 />

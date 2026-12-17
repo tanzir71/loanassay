@@ -31,3 +31,46 @@
 .policy {
   min-width: 620px;
 }
+
+.empty {
+  padding: 120px 12px 30px;
+  text-align: center;
+  justify-items: center;
+}
+.empty + button {
+  display: block;
+  margin: 0 auto 120px;
+}
+.empty:before {
+  content: '';
+  width: 30px;
+  height: 30px;
+  background: linear-gradient(
+    90deg,
+    #c9d2da 12%,
+    transparent 12% 22%,
+    var(--teal) 22% 36%,
+    transparent 36% 46%,
+    #a3b0bc 46% 60%,
+    transparent 60% 70%,
+    #c9d2da 70% 84%,
+    transparent 84%
+  );
+  clip-path: polygon(0 60%, 20% 60%, 20% 0, 40% 0, 40% 25%, 65% 25%, 65% 70%, 100% 70%, 100% 100%, 0 100%);
+}
+
+.connector-grid td {
+  padding: 2px 10px;
+}
+.panel .connector-grid input[type='text'],
+.panel .connector-grid td input:not([type]) {
+  padding: 3px;
+  font: 11px var(--mono);
+  min-width: 175px;
+}
+.panel .connector-grid td {
+  height: 26px;
+}
+.connector-grid td:last-child {
+  width: 90px;
+}

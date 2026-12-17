@@ -1,3 +1,4 @@
+import asyncio
 from contextlib import asynccontextmanager
 from pathlib import Path
 
@@ -6,7 +7,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.exceptions import RequestValidationError
 
-from . import access, cases, files, imports, setup
+from . import access, cases, files, imports, setup, sync
 from .store import setup_db, transaction, user, get
 
 bundle = Path(__file__).resolve().parent.parent / "app-dist"
@@ -15,7 +16,12 @@ bundle = Path(__file__).resolve().parent.parent / "app-dist"
 @asynccontextmanager
 async def lifespan(app):
     setup_db()
-    yield
+    task = asyncio.create_task(sync.poll())
+    try:
+        yield
+    finally:
+        task.cancel()
+        await asyncio.gather(task, return_exceptions=True)
 
 
 app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
@@ -24,6 +30,7 @@ app.include_router(cases.api)
 app.include_router(files.api)
 app.include_router(imports.api)
 app.include_router(setup.api)
+app.include_router(sync.api)
 
 
 @app.exception_handler(RequestValidationError)

@@ -73,6 +73,7 @@ export type Queue = {
   types: string[];
   layouts: Record<string, Metric[] | null>;
   roles: string[];
+  system: string;
   pending: number;
   lastPull: number;
   dead?: number;

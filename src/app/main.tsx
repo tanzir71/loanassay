@@ -14,6 +14,7 @@ import { DeskContext, review, flagged, type Queue as Rows, type Upload } from '.
 import upload from './assets/upload.svg';
 import './desk.css';
 import { Case, Audit } from './Case';
+import { Connector, Sync } from './Sync';
 import { Setup } from './Setup';
 import { Bulk } from './Bulk';
 import { Team } from './Team';
@@ -439,10 +440,12 @@ function Desk({ logout }: { logout: () => void }) {
           </>
         )}
         {(allowed('connect') || allowed('audit')) && <h4>Monitor</h4>}
+        {(allowed('connect') || allowed('audit')) && nav('sync', 'Sync', data.pending)}
         {allowed('audit') && nav('audit', 'Audit log')}
         {allowed('manage') && (
           <>
             <h4>Setup</h4>
+            {nav('connector', 'Connectors')}
             {nav('products', 'Products & checklists')}
             {nav('rules', 'Scorecards & rules')}
             {nav('verify', 'Verification & models')}
@@ -452,7 +455,11 @@ function Desk({ logout }: { logout: () => void }) {
         )}
       </nav>
       <main className="work" key={route.join('/')}>
-        {['verify', 'products', 'rules'].includes(page) && allowed('policy') ? (
+        {page === 'connector' && allowed('connect') ? (
+          <Connector />
+        ) : page === 'sync' && (allowed('audit') || allowed('connect')) ? (
+          <Sync />
+        ) : ['verify', 'products', 'rules'].includes(page) && allowed('policy') ? (
           <Setup />
         ) : page === 'bulk' && allowed('start') ? (
           <Bulk />
