@@ -1,0 +1,26 @@
+services:
+  workspace:
+    build: .
+    ports:
+      - "127.0.0.1:8090:8090"
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      - workspace:/data
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8090/api/info',timeout=5)"]
+      interval: 20s
+      timeout: 8s
+      retries: 3
+  scanner:
+    image: clamav/clamav:stable
+    profiles: [scan]
+    volumes:
+      - signatures:/var/lib/clamav
+volumes:
+  workspace:
+  signatures:

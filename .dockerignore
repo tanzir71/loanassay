@@ -1,0 +1,9 @@
+*
+!src/
+!server/
+**/__pycache__/
+!app.html
+!app.vite.ts
+!tsconfig.json
+!package*.json
+!requirements.txt
